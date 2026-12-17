@@ -1,4 +1,8 @@
-{"lead": ["Maya", "Iris", "Noor", "June"],
- "programmer": ["Pip", "Ziggy", "Nova", "Bix"],
- "tester": ["Quill", "Moss", "Tally", "Wren"],
- "critic": ["Vex", "Flint", "Slate", "Thorn"]}
+{"lead": {"names": ["Marigold", "Skipper", "Juniper", "Clementine", "Bramwell", "Captain Kettle"],
+          "nicknames": ["the Unflappable", "Keeper of the Plan", "Herder of Cats", "the Calm", "Wrangler of Lists", "the List-Maker"]},
+ "programmer": {"names": ["Sprocket", "Gizmo", "Noodle", "Bleep", "Widget", "Pixel"],
+                "nicknames": ["the Over-Caffeinated", "Who Types Faster Than They Think", "the Semicolon Whisperer", "of the Seventeen Tabs", "the Bug Magnet", "Who Says 'Ooh, Neat'"]},
+ "tester": {"names": ["Prodsworth", "Nettle", "Squint", "Pokey", "Whatif", "Magnifica"],
+            "nicknames": ["the Suspicious", "Breaker of Things", "Who Asks 'But What If?'", "the Edge-Case Hunter", "of the Many Inputs", "the Unconvinced"]},
+ "critic": {"names": ["Grimsby", "Mortimer", "Flint", "Crag", "Dour", "Brick"],
+            "nicknames": ["the Unimpressed", "Who Has Seen Worse", "the Eyebrow", "of Few Words", "the Sigh", "Who Wanted It Yesterday"]}}
