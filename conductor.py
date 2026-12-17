@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Foundry conductor: runs the four OpenClaw agents in a fixed order on one project.
 
-Usage (inside WSL):  python3 conductor.py <project-name> "<brief>"
+Usage (inside WSL):  python3 conductor.py [--plain-names] <project-name> "<brief>"
+(--plain-names, or FOUNDRY_NAMES=plain: ordinary names like "Maya" instead of "Marigold the Unflappable")
 
 Order: Lead plans -> Programmer builds -> Tester tests -> Critic reviews -> (one fix round if needed).
 Every agent turn goes through the Foundry OpenClaw gateway; every tool call the agents make runs
@@ -28,15 +29,19 @@ def now():
 
 
 class Run:
-    def __init__(self, project, brief):
+    def __init__(self, project, brief, plain=False):
         self.dir = REPO / "projects" / project
         self.dir.mkdir(parents=True, exist_ok=True)
         if brief:
             (self.dir / "BRIEF.md").write_text(brief + "\n")
         self.id = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
         pools = json.loads((REPO / "agents" / "names.json").read_text())
-        self.names = {r: random.choice(pools[r]["names"]) for r in ROLES}  # short name, used in prompts
-        self.titles = {r: f"{self.names[r]} {random.choice(pools[r]['nicknames'])}" for r in ROLES}
+        if plain:
+            self.names = {r: random.choice(pools[r]["plain"]) for r in ROLES}
+            self.titles = dict(self.names)
+        else:
+            self.names = {r: random.choice(pools[r]["names"]) for r in ROLES}  # short name, used in prompts
+            self.titles = {r: f"{self.names[r]} {random.choice(pools[r]['nicknames'])}" for r in ROLES}
         self.chat = self.dir / "transcript.md"
 
     def log(self, **event):
@@ -97,8 +102,11 @@ def gateway():
 
 
 def main():
-    project, brief = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "")
-    run = Run(project, brief)
+    args = sys.argv[1:]
+    plain = os.environ.get("FOUNDRY_NAMES") == "plain" or "--plain-names" in args
+    args = [a for a in args if a != "--plain-names"]
+    project, brief = args[0], (args[1] if len(args) > 1 else "")
+    run = Run(project, brief, plain)
     for role in ROLES:  # this session's names, shown by OpenClaw too
         subprocess.run(OC + ["agents", "set-identity", "--agent", role, "--name", run.names[role],
                              "--emoji", ROLES[role][1]], capture_output=True, stdin=subprocess.DEVNULL)
@@ -116,7 +124,7 @@ def main():
         run.turn("programmer", f"You are {names['programmer']}. {names['lead']} wrote REQUIREMENTS.md from "
                  "BRIEF.md. Build it in app/. Run it once to show it works. Reply with what you built and the real output.")
         tests = run.turn("tester", f"You are {names['tester']}. Test app/ against REQUIREMENTS.md. Write tests in "
-                         "tests/, run them with `python3 -m unittest discover -s tests -v`, and reply with the "
+                         "tests/, run them (`python3 -m unittest discover -s tests -v` or `node --test tests/`), and reply with the "
                          "requirement-to-test map and the real pass/fail counts.")
         review = run.turn("critic", f"You are {names['critic']}. Review app/ and tests/ against REQUIREMENTS.md. "
                           f"{names['tester']} reported:\n\n{tests}")
