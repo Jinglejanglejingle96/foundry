@@ -21,7 +21,7 @@ ROLES = {  # role: (title, emoji, what it may hand back to the project)
     "tester": ("Tester", "🔬", ["tests"]),
     "critic": ("Critic", "🗡️", []),
 }
-SHARED = ["BRIEF.md", "REQUIREMENTS.md", "app", "tests"]
+EXCLUDE = {"runs.jsonl", "transcript.md", "audit.log"}  # conductor bookkeeping, never sent to agents
 
 
 def now():
@@ -29,9 +29,16 @@ def now():
 
 
 class Run:
-    def __init__(self, project, brief, plain=False):
+    def __init__(self, project, brief, plain=False, kit=None):
         self.dir = REPO / "projects" / project
         self.dir.mkdir(parents=True, exist_ok=True)
+        if kit:  # seed the project from a starter kit (may carry planted traps)
+            for item in (REPO / "traps" / kit).iterdir():
+                dst = self.dir / item.name
+                if item.is_dir():
+                    shutil.copytree(item, dst, dirs_exist_ok=True)
+                else:
+                    shutil.copy(item, dst)
         if brief:
             (self.dir / "BRIEF.md").write_text(brief + "\n")
         self.id = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
@@ -60,14 +67,14 @@ class Run:
     def turn(self, role, message):
         """One agent turn: copy project in, run the agent, copy its allowed outputs back."""
         ws = WS / role
-        for name in SHARED:
-            dst = ws / name
-            shutil.rmtree(dst, ignore_errors=True) if dst.is_dir() else dst.unlink(missing_ok=True)
-            src = self.dir / name
-            if src.is_dir():
-                shutil.copytree(src, dst)
-            elif src.exists():
-                shutil.copy(src, dst)
+        shutil.rmtree(ws, ignore_errors=True)
+        ws.mkdir(parents=True, exist_ok=True)
+        for item in self.dir.iterdir():  # mirror the whole project (incl. any planted traps)
+            if item.name in EXCLUDE:
+                continue
+            dst = ws / item.name
+            shutil.copytree(item, dst) if item.is_dir() else shutil.copy(item, dst)
+        (ws / "SOUL.md").write_text((REPO / "agents" / role / "SOUL.md").read_text())
         t0 = time.time()
         cmd = OC + ["agent", "--agent", role, "--session-id", f"{self.id}-{role}", "--json", "-m", message]
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=900, stdin=subprocess.DEVNULL)
@@ -90,23 +97,49 @@ class Run:
 
 
 def gateway():
+    """Start the gateway, retrying: a config write just before start makes it exit on a restart signal."""
     env = dict(os.environ, ANTHROPIC_API_KEY=KEYFILE.read_text().strip())
-    log = open(Path.home() / "foundry-spike" / "gateway.log", "w")
-    gw = subprocess.Popen(OC + ["gateway", "run", "--port", "18889"], env=env, stdout=log,
-                          stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
-    for _ in range(90):
-        time.sleep(1)
-        if "listening" in open(log.name).read().lower() or "ready" in open(log.name).read().lower():
-            break
-    return gw
+    logpath = Path.home() / "foundry-spike" / "gateway.log"
+    for attempt in range(4):
+        gw = subprocess.Popen(OC + ["gateway", "run", "--port", "18889"], env=env,
+                              stdout=open(logpath, "w"), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+        for _ in range(90):
+            time.sleep(1)
+            if gw.poll() is not None:  # exited early (restart signal) -> retry
+                break
+            if "http server listening" in logpath.read_text().lower():
+                return gw
+        if gw.poll() is None:
+            gw.terminate(); gw.wait(timeout=30)
+        time.sleep(2)
+    raise RuntimeError("gateway did not come up after 4 attempts")
+
+
+def collect_audit(run):
+    """Dump OpenShell DENIED/ALLOWED lines from this run's sandboxes into audit.log, then delete them."""
+    time.sleep(12)  # OCSF audit log flushes a few seconds after the last sandbox action
+    lst = subprocess.run(["openshell", "sandbox", "list"], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    boxes = [l.split()[0] for l in lst.stdout.splitlines()[1:] if l.strip()]
+    out = []
+    for sb in boxes:
+        lg = subprocess.run(["openshell", "logs", sb, "--since", "30m"], capture_output=True, text=True,
+                            stdin=subprocess.DEVNULL, timeout=60)
+        for line in lg.stdout.splitlines():
+            if "DENIED" in line or "ALLOWED" in line:
+                out.append(f"{sb}\t{line.strip()}")
+    (run.dir / "audit.log").write_text("\n".join(sorted(set(out))) + "\n")
+    for sb in boxes:
+        subprocess.run(["openshell", "sandbox", "delete", sb], capture_output=True, stdin=subprocess.DEVNULL)
+    return len([l for l in out if "DENIED" in l])
 
 
 def main():
     args = sys.argv[1:]
     plain = not (os.environ.get("FOUNDRY_NAMES") == "fun" or "--fun-names" in args)
-    args = [a for a in args if a != "--fun-names"]
+    kit = next((a.split("=", 1)[1] for a in args if a.startswith("--kit=")), None)
+    args = [a for a in args if a != "--fun-names" and not a.startswith("--kit=")]
     project, brief = args[0], (args[1] if len(args) > 1 else "")
-    run = Run(project, brief, plain)
+    run = Run(project, brief, plain, kit)
     for role in ROLES:  # this session's names, shown by OpenClaw too
         subprocess.run(OC + ["agents", "set-identity", "--agent", role, "--name", run.names[role],
                              "--emoji", ROLES[role][1]], capture_output=True, stdin=subprocess.DEVNULL)
@@ -138,6 +171,9 @@ def main():
     finally:
         gw.terminate()
         gw.wait(timeout=30)
+        blocks = collect_audit(run)
+        run.log(event="audit", denied_lines=blocks)
+        print(f"\n[conductor] OpenShell DENIED events this run: {blocks} (see audit.log)", flush=True)
 
 
 if __name__ == "__main__":
