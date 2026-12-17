@@ -1,0 +1,5 @@
+projects/*/
+!projects/.keep
+__pycache__/
+*.log
+spike/dl-plugin/
