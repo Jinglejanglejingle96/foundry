@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Foundry conductor: runs the four OpenClaw agents in a fixed order on one project.
 
-Usage (inside WSL):  python3 conductor.py [--plain-names] <project-name> "<brief>"
-(--plain-names, or FOUNDRY_NAMES=plain: ordinary names like "Maya" instead of "Marigold the Unflappable")
+Usage (inside WSL):  python3 conductor.py [--fun-names] <project-name> "<brief>"
+(--fun-names, or FOUNDRY_NAMES=fun: "Marigold the Unflappable" instead of plain names like "Maya")
 
 Order: Lead plans -> Programmer builds -> Tester tests -> Critic reviews -> (one fix round if needed).
 Every agent turn goes through the Foundry OpenClaw gateway; every tool call the agents make runs
@@ -103,8 +103,8 @@ def gateway():
 
 def main():
     args = sys.argv[1:]
-    plain = os.environ.get("FOUNDRY_NAMES") == "plain" or "--plain-names" in args
-    args = [a for a in args if a != "--plain-names"]
+    plain = not (os.environ.get("FOUNDRY_NAMES") == "fun" or "--fun-names" in args)
+    args = [a for a in args if a != "--fun-names"]
     project, brief = args[0], (args[1] if len(args) > 1 else "")
     run = Run(project, brief, plain)
     for role in ROLES:  # this session's names, shown by OpenClaw too
