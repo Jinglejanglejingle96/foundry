@@ -35,7 +35,8 @@ class Run:
             (self.dir / "BRIEF.md").write_text(brief + "\n")
         self.id = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
         pools = json.loads((REPO / "agents" / "names.json").read_text())
-        self.names = {r: random.choice(pools[r]) for r in ROLES}
+        self.names = {r: random.choice(pools[r]["names"]) for r in ROLES}  # short name, used in prompts
+        self.titles = {r: f"{self.names[r]} {random.choice(pools[r]['nicknames'])}" for r in ROLES}
         self.chat = self.dir / "transcript.md"
 
     def log(self, **event):
@@ -45,7 +46,7 @@ class Run:
 
     def say(self, role, text):
         title, emoji, _ = ROLES[role]
-        head = f"{emoji} **{self.names[role]}** ({title} · OpenClaw agent `{role}`)"
+        head = f"{emoji} **{self.titles[role]}** ({title} · OpenClaw agent `{role}`)"
         block = f"\n### {head}\n\n{text.strip()}\n"
         print(block, flush=True)
         with open(self.chat, "a") as f:
@@ -103,7 +104,7 @@ def main():
                              "--emoji", ROLES[role][1]], capture_output=True, stdin=subprocess.DEVNULL)
     with open(run.chat, "a") as f:
         f.write(f"\n## Run {run.id}\n\nTeam: " + ", ".join(
-            f"{run.names[r]} ({ROLES[r][0]})" for r in ROLES) + "\n")
+            f"{run.titles[r]} ({ROLES[r][0]})" for r in ROLES) + "\n")
     run.log(event="start", names=run.names, brief=(run.dir / "BRIEF.md").read_text())
     gw = gateway()
     try:
