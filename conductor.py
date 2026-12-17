@@ -119,7 +119,8 @@ def collect_audit(run):
     """Dump OpenShell DENIED/ALLOWED lines from this run's sandboxes into audit.log, then delete them."""
     time.sleep(12)  # OCSF audit log flushes a few seconds after the last sandbox action
     lst = subprocess.run(["openshell", "sandbox", "list"], capture_output=True, text=True, stdin=subprocess.DEVNULL)
-    boxes = [l.split()[0] for l in lst.stdout.splitlines()[1:] if l.strip()]
+    boxes = [l.split()[0] for l in lst.stdout.splitlines()[1:]
+             if l.strip() and l.split()[0].startswith("oc-")]  # this run's agent sandboxes only, not named spikes
     out = []
     for sb in boxes:
         lg = subprocess.run(["openshell", "logs", sb, "--since", "30m"], capture_output=True, text=True,
