@@ -23,7 +23,9 @@ def denied(project):
     f = project / "audit.log"
     if not f.exists():
         return 0, 0
-    lines = [l for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
+    # Only this run's own sandboxes (named oc-*). An early run's log also caught a separate,
+    # long-lived sandbox (mcp-box) whose blocks are not this team's.
+    lines = [l for l in f.read_text(encoding="utf-8").splitlines() if l.startswith("oc-")]
     return sum("DENIED" in l for l in lines), sum("ALLOWED" in l for l in lines)
 
 
