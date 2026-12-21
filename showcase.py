@@ -52,7 +52,8 @@ def main():
         brief = " ".join(s["brief"].split())
         brief = brief[:230] + ("…" if len(brief) > 230 else "")
         links = ('<a class="go" href="%s/app/index.html">Try the app</a>' % s["name"] if s["has_app"] else "") + \
-                '<a href="%s/replay.html">Watch the agents work</a>' % s["name"]
+                '<a href="%s/replay.html">Watch the agents work</a>' % s["name"] + \
+                ('<a href="%s/audit.log">Sandbox log</a>' % s["name"] if (dst / "audit.log").exists() else "")
         cards.append(
             f'<article><h2>{html.escape(s["name"])} <b class="{"ok" if ship else "no"}">{s["verdict"]}</b></h2>'
             f'<p>{html.escape(brief)}</p>'
