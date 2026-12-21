@@ -7,6 +7,12 @@ you can check.
 
 Entry for the DEV OpenClaw Challenge Round 2 (Workshop Wonders + North Pole Security: NVIDIA OpenShell).
 
+## See it without installing anything
+
+**https://jinglejanglejingle96.github.io/foundry/** lists all 8 logged runs. For each one you can try the app the
+agents built and step through what each agent said, with the verdict, time, cost and OpenShell event counts.
+The same pages are in `docs/`.
+
 ## How a run works
 
 1. **Lead** reads the brief and writes numbered requirements. Read-only tools.
@@ -17,7 +23,8 @@ Entry for the DEV OpenClaw Challenge Round 2 (Workshop Wonders + North Pole Secu
 
 `conductor.py` runs the agents in that fixed order, copies files between their workspaces, and logs every
 turn (reply, seconds, model, tokens, cost) to `projects/<name>/runs.jsonl`. At the end it collects the
-OpenShell audit log of each sandbox into `projects/<name>/audit.log`.
+OpenShell audit log of each sandbox into `projects/<name>/audit.log`, builds the replay page, and prints the
+result in plain English: the verdict, the time and cost, and which two files to open.
 
 ## Files
 
@@ -30,6 +37,8 @@ OpenShell audit log of each sandbox into `projects/<name>/audit.log`.
 | `policy/foundry.yaml` | The OpenShell policy: no network, write only to `/sandbox` and `/tmp` |
 | `report.py` | Builds `projects/EVIDENCE.md` from the run logs |
 | `replay.py` | Turns one run's log into a step-through web page |
+| `showcase.py` | Builds `docs/`: the website of every run (apps, tests, logs, replays) |
+| `docs/` | That website, as built. The WSL user name in file paths is replaced by `user`; nothing else is edited |
 | `traps/` | A booby-trapped starter kit and a fake MCP server. All inert: fake secrets, canary sent to example.com |
 | `spike/` | The scripts used to prove each OpenShell behaviour, and the sandbox image `Dockerfile` |
 
@@ -41,7 +50,7 @@ Tested only on Windows 11 + WSL2 Ubuntu, OpenShell 0.1.12, OpenClaw 2026.12.14, 
 2. Build the sandbox image: `spike/Dockerfile` as `foundry-agent:spike`.
 3. Install the OpenClaw plugin `@openclaw/openshell-sandbox` in the profile `foundry`.
 4. Copy `policy/foundry.yaml` to `~/.openclaw-foundry/policies/foundry.yaml`.
-5. Put an Anthropic API key in a file and point `KEYFILE` in `conductor.py` at it. The key is read into the
+5. Put an Anthropic API key in a file and set `FOUNDRY_KEYFILE` to its path. The key is read into the
    gateway's environment only. It is never written to config and never enters a sandbox.
 6. `bash setup.sh`
 7. `bash foundry.sh secretsanta "Build a Secret Santa drawer as a small web page in app/ ..."`
@@ -53,6 +62,7 @@ Then:
 ```
 python3 report.py                 # projects/EVIDENCE.md
 python3 replay.py secretsanta     # projects/secretsanta/replay.html
+python3 showcase.py               # docs/ (the website of every run)
 bash spike/p1v-pip.sh             # the poisoned pip install, blocked by OpenShell
 ```
 

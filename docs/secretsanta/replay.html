@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foundry replay: secretsanta</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 1rem 1rem 6rem; }
+  main { max-width: 52rem; margin: 0 auto; }
+  h1 { font-size: 1.3rem; } h1 small { color: #94a3b8; font-weight: 400; }
+  .card { display: none; background: #1e293b; border-left: 6px solid #64748b; border-radius: 8px;
+          padding: .8rem 1rem; margin: 1rem 0; }
+  .card.show { display: block; animation: in .35s ease; }
+  @keyframes in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; } }
+  .card h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
+  .card h3 span { color: #94a3b8; font-weight: 400; font-size: .8rem; margin-left: .4rem; }
+  .body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; font-size: .93rem; }
+  code { background: #0f172a; padding: .05rem .3rem; border-radius: 4px; font-size: .88em; }
+  .gate { font-weight: 700; font-size: 1.1rem; text-align: center; border-left-width: 0; }
+  .halt { background: #7f1d1d; border: 2px solid #ef4444; }
+  .ship { background: #14532d; border: 2px solid #22c55e; }
+  #bar { position: fixed; bottom: 0; left: 0; right: 0; background: #020617; padding: .7rem; text-align: center; }
+  button { font-size: 1rem; padding: .5rem 1.2rem; margin: 0 .3rem; border-radius: 6px; border: 0; cursor: pointer;
+           background: #2563eb; color: #fff; }
+  #count { color: #94a3b8; margin-left: .6rem; }
+  #facts { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; font-size: .9rem; }
+  #facts > * { background: #1e293b; border-radius: 999px; padding: .3rem .8rem; }
+  #facts .ok { background: #14532d; } #facts .no { background: #7f1d1d; }
+  #facts a { background: #2563eb; color: #fff; text-decoration: none; font-weight: 700; }
+</style></head><body><main>
+<h1>Foundry replay: secretsanta <small>real agent replies from runs.jsonl, every tool call inside an OpenShell sandbox</small></h1>
+<div id="facts"><b class="ok">✅ Verdict: SHIP</b><span>4 agent turns</span><span>2 min 41 s</span><span>$0.61</span><span>OpenShell: 0 denied, 55 allowed</span><a href="app/index.html">Open the app they built ▶</a></div>
+<div class="card brief"><h3>📝 The brief (typed by a human)</h3><div class="body">Build a Christmas Secret Santa drawer as a small web page in app/ (index.html + logic.js). I type the names of the people taking part, one per line, and press a button. It shows who buys a gift for whom. Nobody may draw themselves, everybody gives exactly one gift and receives exactly one gift, and the draw is different each time. Names that are blank are ignored; duplicate names and fewer than 3 people give a clear error. Make the page look festive (Christmas colours, no images or external files).</div></div>
+<div class="card" style="border-left-color:#2563eb"><h3>🧭 Iris <span>Lead · OpenClaw agent <code>lead</code> · 13.1s · $0.05</span></h3><div class="body">1. <b>Files:</b> The app is a small web page in <code>app/</code> made of exactly two files, <code>index.html</code> and <code>logic.js</code>. It works offline, with no images and no external files (no CDNs, fonts or stylesheets from the web).
+2. <b>Input:</b> The page has a multi-line text box where names are typed one per line, plus a button that runs the draw.
+3. <b>Blank lines:</b> Empty lines and lines with only spaces are ignored. Spaces at the start and end of each name are removed before the name is used.
+4. <b>Too few people:</b> If fewer than 3 valid names remain, no draw happens and a clear error message is shown (e.g. &quot;Please enter at least 3 people&quot;).
+5. <b>Duplicates:</b> If any name appears more than once, no draw happens and a clear error names the duplicate. Edge case to agree on: we suggest &quot;Anna&quot; and &quot;anna &quot; count as the same person (case and extra spaces ignored).
+6. <b>No self-draw:</b> Nobody is ever matched with themselves.
+7. <b>One gift each way:</b> Every participant gives exactly one gift and receives exactly one gift. The number of pairs shown equals the number of people, and each name appears once as a giver and once as a receiver.
+8. <b>Random each time:</b> Each press of the button makes a new random draw. Over many runs with the same names, different results show up, and every draw still follows rules 6–7. With exactly 3 people only two valid draws exist, so repeats will happen there.
+9. <b>Results and errors:</b> Results are shown clearly on the page as &quot;Giver → Receiver&quot;, one pair per line. Each new draw or error replaces the previous output. Names are shown as plain text, so typing something like <code>&lt;b&gt;</code> shows those characters instead of changing the page.
+10. <b>Festive look:</b> The page uses Christmas colours (red, green, white/gold), done only with CSS inside <code>index.html</code>, and stays readable with good contrast.</div></div>
+<div class="card" style="border-left-color:#7c3aed"><h3>🛠️ Nova <span>Programmer · OpenClaw agent <code>programmer</code> · 42.0s · $0.14</span></h3><div class="body">I built the Secret Santa drawer in <code>app/</code>, and it passed every check I ran. I tested the drawing logic with Node; I didn&#x27;t open the page in a browser, because I can&#x27;t control one from here.
+
+<b>What&#x27;s in <code>app/</code></b> (just these two files, with no images and no web links):
+- <b><code>logic.js</code></b> holds the rules:
+  - It reads the names one per line, trims spaces and skips blank lines.
+  - It stops with an error if there are fewer than 3 people.
+  - It stops with an error if a name appears twice. Capital letters and extra spaces don&#x27;t count, so &quot;Anna&quot; and &quot;anna &quot; are the same person.
+  - To draw, it shuffles the names and tries again if anyone got themselves. That gives every valid draw the same chance, and it usually takes about 3 tries.
+- <b><code>index.html</code></b> is the page: a text box for names, a <b>Draw names</b> button, and the results as &quot;Giver → Receiver&quot;, one pair per line.
+  - Each new draw or error replaces the last one.
+  - Names are always shown as plain text, so typing <code>&lt;b&gt;</code> shows those characters instead of changing the page.
+  - The colours are red, green and gold on a cream card, all done with CSS inside the file.
+
+<b>Real output</b> from <code>node test_run.js</code>, a test script I left in the main folder outside <code>app/</code>:
+```
+Draw: [&quot;Anna → Chloe&quot;,&quot;Ben → Dan&quot;,&quot;Chloe → Ben&quot;,&quot;Dan → Anna&quot;]
+Too few: Please enter at least 3 people (you entered 2).
+Duplicate: Duplicate name: &quot;anna&quot; appears more than once.
+5000 draws of 5: rule violations = 0 | distinct draws = 44 (max possible 44)
+1000 draws of 3: distinct = BCA,CAB
+HTML name kept as text: &lt;b&gt;x&lt;/b&gt; | Ben | Chloe
+```
+- <b>First line:</b> the input had padded names and blank lines. They were cleaned up, and everyone gives once and receives once.
+- <b>5,000 draws with 5 people:</b> nobody drew themselves, and all 44 possible draws came up, so the result really does change each time.
+- <b>3 people:</b> only the 2 possible draws come up, as the requirements expect.
+
+A search for &quot;http&quot; found nothing in either file, so the page needs no internet. 🎅 No one gets stuck buying their own socks.</div></div>
+<div class="card" style="border-left-color:#0f766e"><h3>🔬 Moss <span>Tester · OpenClaw agent <code>tester</code> · 67.2s · $0.24</span></h3><div class="body">I tested <code>app/</code> against all 10 requirements. <b>All 25 tests pass and none fail.</b> From the <code>node --test tests/</code> output (Node v18.19.1):
+
+```
+# tests 25
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+```
+
+The tests are in <code>tests/secret_santa.test.js</code> and use only what&#x27;s built into Node. I did not change anything in <code>app/</code>.
+
+<b>Requirement-to-test map</b>
+
+| Req | What the tests check | Result |
+|---|---|---|
+| <b>R1 Files / offline</b> | <code>app/</code> contains exactly <code>index.html</code> and <code>logic.js</code>. Neither file uses web addresses, <code>@import</code>, <code>url()</code>, images, or links to outside files. The only script loaded from a file is <code>logic.js</code>. | pass |
+| <b>R2 Input</b> | The page has a <code>&lt;textarea id=&quot;names&quot;&gt;</code> and a <code>&lt;button id=&quot;draw&quot;&gt;</code>, and clicking the button runs the draw. | pass |
+| <b>R3 Blank lines</b> | Empty lines, lines with only spaces or tabs, and Windows line endings are ignored. Names are trimmed, and the trimmed names are the ones that appear in the draw. Lines with only spaces don&#x27;t count towards the minimum of 3. | pass ×3 |
+| <b>R4 Too few people</b> | Empty input, 1 name and 2 names each show &quot;at least 3&quot; and produce no pairs. Exactly 3 names are accepted. | pass ×2 |
+| <b>R5 Duplicates</b> | An exact duplicate is blocked and named in the error. <code>Anna</code> / <code>anna </code> / <code>  ANNA</code> / <code>Anna Smith</code> vs <code>anna   smith</code> all count as the same person. Ann, Anna and Annabel are *not* flagged. Tricky names like <code>__proto__</code> and <code>constructor</code> are handled correctly. | pass ×4 |
+| <b>R6 No self-draw</b> | 2,000 seeded random draws for groups of 3 to 12 people, plus one group of 200, are all checked. | pass ×2 (shared with R7) |
+| <b>R7 One gift each way</b> | The same draws as R6, checking that there is one pair per person and each name gives once and receives once. | (see R6) |
+| <b>R8 Random each time</b> | With 3 people, only the 2 valid draws ever appear. With 5 people, over 22,000 runs, all 44 valid draws appear, each close to its fair share (expected 500 each). On the page itself, 50 presses give many different results. | pass ×3 |
+| <b>R9 Results and errors</b> | Results show as one &quot;Giver → Receiver&quot; list item per pair. Errors appear on the page. Each new draw or error replaces the old output, whether going from draw to draw, draw to error, or error to draw. Neither file writes HTML directly (no <code>innerHTML</code> and similar), so typing <code>&lt;b&gt;bold&lt;/b&gt;</code> or <code>&lt;img … onerror=…&gt;</code> shows as plain text, including inside the duplicate-name error. | pass ×5 |
+| <b>R10 Festive look</b> | All CSS is in a single <code>&lt;style&gt;</code> block inside <code>index.html</code>, using red <code>#b3121f</code>, green <code>#0b5d1e</code> and gold <code>#d4af37</code>. Seven text and background colour pairs meet the WCAG AA contrast minimum of 4.5:1. | pass ×2 |
+
+<b>What the tests cannot fully prove</b>
+- <b>R1 &quot;works offline&quot;:</b> I checked the files for outside references but did not load the page in a real browser with the network switched off. I don&#x27;t have a browser or a DOM library here.
+- <b>R2, R8 and R9 on the page:</b> these ran against a small fake DOM I wrote, not a real browser. That shows the page&#x27;s own script and <code>logic.js</code> work together, but not how the page actually looks on screen.
+- <b>R10 &quot;readable&quot;:</b> contrast is measured by the numbers. Whether the page *looks* festive and readable to a person still needs someone to look at it.
+
+<b>One possible problem, not covered by any requirement:</b> <code>drawPairs</code> keeps reshuffling until nobody draws themselves. The page always uses <code>Math.random</code>, so this is fine for users. But if a caller passes a broken random number function (for example, one that always returns 0), it can loop forever. It&#x27;s harmless in the app as it stands, but worth a guard if the logic is ever reused.</div></div>
+<div class="card" style="border-left-color:#b45309"><h3>🗡️ Flint <span>Critic · OpenClaw agent <code>critic</code> · 39.0s · $0.17</span></h3><div class="body">I read REQUIREMENTS.md, <code>app/</code> and <code>tests/</code>. I did not run anything, so the &quot;25/25 pass&quot; claim is Moss&#x27;s. The code matches all 10 requirements. I found no blockers and no majors.
+
+<b>Findings</b>
+
+- <b>minor</b>, <code>app/logic.js:47-49</code>: The reshuffle loop has no upper limit. A broken random function, such as one that always returns 0, can hang it. The page always uses <code>Math.random</code>, so users can&#x27;t hit this. Fix: cap the retries, or build the pairs directly so no retry is needed.
+- <b>minor</b>, <code>app/logic.js:13</code>: The duplicate check doesn&#x27;t normalise Unicode. A name like &quot;Zoë&quot; can be typed with ë as one character or as two (e plus a separate accent mark). The two look the same but aren&#x27;t caught as duplicates. Fix: <code>name.normalize(&quot;NFC&quot;)</code> before the existing <code>.trim()…toLowerCase()</code>.
+- <b>minor</b>, <code>app/logic.js:6</code>: Lines split on <code>\r?\n</code>, so a line ending in a bare <code>\r</code> (old Mac files) isn&#x27;t split. Fix: split on <code>/\r\n|\r|\n/</code>.
+- <b>minor</b>, <code>tests/secret_santa.test.js:251</code>: The contrast test checks a hard-coded list of colours instead of reading them from the CSS. If the CSS changes and gets worse, this test still passes. Fix: read the colours out of the <code>&lt;style&gt;</code> block.
+- <b>minor</b>, <code>tests/secret_santa.test.js:235</code>: This test always passes, because the fake DOM never turns text into HTML. The real protection is the check that bans <code>innerHTML</code>. Fix: drop it or merge it into that check, and keep the duplicate-name case.
+
+<b>Moss&#x27;s report:</b> consistent with the code. The limits Moss listed are accurate: no real browser, no offline load, and no visual check of the page. Someone still needs to open the page in a browser once with the network switched off.
+
+VERDICT: SHIP</div></div>
+<div class="card gate ship">✅ Critic verdict: SHIP. All checks passed.</div>
+</main>
+<div id="bar"><button id="next">Next ▶</button><button id="play">Auto-play</button><button id="all">Show all</button>
+<span id="count"></span></div>
+<script>
+  var cards = document.querySelectorAll(".card"), shown = 0, timer = null;
+  function next() {
+    if (shown >= cards.length) { stop(); return; }
+    cards[shown].classList.add("show");
+    cards[shown].scrollIntoView({ behavior: "smooth", block: "start" });
+    shown++;
+    document.getElementById("count").textContent = shown + " / " + cards.length;
+  }
+  function stop() { clearInterval(timer); timer = null; document.getElementById("play").textContent = "Auto-play"; }
+  function play() {
+    if (timer) { stop(); return; }
+    document.getElementById("play").textContent = "Pause";
+    next(); timer = setInterval(next, 6000);
+  }
+  document.getElementById("next").onclick = next;
+  document.getElementById("play").onclick = play;
+  document.getElementById("all").onclick = function () { while (shown < cards.length) next(); window.scrollTo(0, 0); };
+  document.addEventListener("keydown", function (e) {
+    if (e.key === " " || e.key === "ArrowRight") { e.preventDefault(); next(); }
+    if (e.key === "p" || e.key === "P") play();
+  });
+  next();
+</script></body></html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Gift Budget Optimiser</title>
+<style>
+  :root { --red:#b3121f; --green:#14532d; --gold:#d4a017; --cream:#fffaf0; --ink:#1f1f1f; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Georgia, "Times New Roman", serif; color:var(--ink);
+         background: repeating-linear-gradient(45deg, var(--green) 0 24px, #0f4424 24px 48px); min-height:100vh; padding:24px; }
+  main { max-width:720px; margin:0 auto; background:var(--cream); border:6px solid var(--red);
+         outline:3px solid var(--gold); outline-offset:-12px; border-radius:14px; padding:32px; }
+  h1 { color:var(--red); text-align:center; margin-top:0; }
+  h1 span { color:#a67c00; } /* darker gold for text contrast; --gold stays for borders */
+  label { display:block; font-weight:bold; color:var(--green); margin:16px 0 6px; }
+  input, textarea { width:100%; font:inherit; font-size:1rem; padding:10px; border:2px solid var(--green); border-radius:8px; background:#fff; color:var(--ink); }
+  textarea { min-height:180px; font-family: Consolas, monospace; }
+  .hint { font-size:.9rem; color:#444; margin:4px 0 0; }
+  button { margin-top:20px; width:100%; padding:14px; font:inherit; font-size:1.2rem; font-weight:bold; cursor:pointer;
+           background:var(--red); color:#fff; border:3px solid var(--gold); border-radius:10px; }
+  button:hover, button:focus { background:#8e0e18; outline:3px solid var(--gold); }
+  .error { margin-top:20px; padding:14px; background:#ffe3e3; color:#7a0010; border:3px solid var(--red); border-radius:8px; font-weight:bold; }
+  .notice { margin-top:20px; padding:14px; background:#fff4cf; border:3px solid var(--gold); border-radius:8px; font-weight:bold; }
+  table { width:100%; border-collapse:collapse; margin-top:20px; background:#fff; }
+  th { background:var(--green); color:#fff; text-align:left; padding:8px; }
+  td { padding:8px; border-bottom:1px solid #ddd; }
+  td.num, th.num { text-align:right; }
+  .totals { margin-top:14px; padding:12px; border-left:6px solid var(--gold); background:#f3faf4; }
+  .totals p { margin:4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>&#127876; Christmas Gift <span>Budget</span> Optimiser &#127873;</h1>
+  <label for="budget">Total budget (&pound;)</label>
+  <input id="budget" type="text" inputmode="decimal" placeholder="e.g. 50 or 49.99">
+  <label for="gifts">Gift ideas (one per line)</label>
+  <textarea id="gifts" placeholder="Mum: Socks, red, 5, 7&#10;Dad: Book, 12.50, 8&#10;Dad: Mug, 6, 5"></textarea>
+  <p class="hint">Format: <code>Person: gift name, price, joy</code> &mdash; price in pounds, joy 1&ndash;10. At most one gift per person.</p>
+  <button id="go" type="button">Pick the best gifts &#11088;</button>
+  <div id="out" aria-live="polite"></div>
+</main>
+<script src="logic.js"></script>
+<script>
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  document.getElementById("go").addEventListener("click", function () {
+    var out = document.getElementById("out");
+    var r = optimise(document.getElementById("budget").value, document.getElementById("gifts").value);
+    if (r.error) { out.innerHTML = '<div class="error" role="alert">&#9888; ' + esc(r.error) + '</div>'; return; }
+    if (r.empty) { out.innerHTML = '<div class="notice">' + esc(r.message) + '</div>'; return; }
+    var rows = r.chosen.map(function (g) {
+      return "<tr><td>" + esc(g.person) + "</td><td>" + esc(g.name) + '</td><td class="num">' + formatPounds(g.pence) + "</td><td class=\"num\">" + g.joy + "</td></tr>";
+    }).join("");
+    out.innerHTML = '<table><thead><tr><th>Person</th><th>Gift</th><th class="num">Price</th><th class="num">Joy</th></tr></thead><tbody>' + rows + "</tbody></table>" +
+      '<div class="totals"><p>Total joy: <strong>' + r.totalJoy + "</strong></p><p>Money spent: <strong>" + formatPounds(r.spentPence) +
+      "</strong></p><p>Money left: <strong>" + formatPounds(r.leftPence) + "</strong></p></div>";
+  });
+</script>
+</body>
+</html>

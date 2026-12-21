@@ -29,6 +29,19 @@ def denied(project):
     return sum("DENIED" in l for l in lines), sum("ALLOWED" in l for l in lines)
 
 
+def summary(project):
+    """One run's headline numbers: used by the replay page, the showcase and the end-of-run message."""
+    events = [json.loads(l) for l in (project / "runs.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    start = next((e for e in events if e.get("event") == "start"), {})
+    end = next((e for e in events if e.get("event") == "end"), {})
+    turns = [e for e in events if "role" in e]
+    d, a = denied(project)
+    return {"name": project.name, "brief": (start.get("brief") or "").strip(), "verdict": end.get("verdict", "(none)"),
+            "turns": len(turns), "seconds": round(sum(t.get("seconds") or 0 for t in turns)),
+            "cost": sum(usage(t)[2] for t in turns), "denied": d, "allowed": a,
+            "has_app": (project / "app" / "index.html").exists()}
+
+
 def report_project(project):
     rl = project / "runs.jsonl"
     if not rl.exists():

@@ -9,6 +9,8 @@ Keys on the page: Space / right arrow = next step, P = auto-play.
 import html, json, re, sys
 from pathlib import Path
 
+from report import summary
+
 REPO = Path(__file__).resolve().parent
 ROLES = {"lead": ("Lead", "🧭", "#2563eb"), "programmer": ("Programmer", "🛠️", "#7c3aed"),
          "tester": ("Tester", "🔬", "#0f766e"), "critic": ("Critic", "🗡️", "#b45309")}
@@ -21,8 +23,9 @@ def md(text):
     return re.sub(r"`([^`\n]+)`", r"<code>\1</code>", t)
 
 
-def build(project):
-    pdir = REPO / "projects" / project
+def build(project, pdir=None):
+    pdir = pdir or REPO / "projects" / project
+    s = summary(pdir)
     events = [json.loads(l) for l in (pdir / "runs.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
     start = next(e for e in events if e.get("event") == "start")
     cards = [f'<div class="card brief"><h3>📝 The brief (typed by a human)</h3><div class="body">{md(start["brief"])}</div></div>']
@@ -42,7 +45,13 @@ def build(project):
                              'Work goes back to the Programmer.</div>')
             elif "VERDICT: SHIP" in e["reply"]:
                 cards.append('<div class="card gate ship">✅ Critic verdict: SHIP. All checks passed.</div>')
-    page = PAGE.replace("{{TITLE}}", html.escape(project)).replace("{{CARDS}}", "\n".join(cards))
+    ship = s["verdict"] == "SHIP"
+    facts = (f'<b class="{"ok" if ship else "no"}">{"✅" if ship else "🛑"} Verdict: {s["verdict"]}</b>'
+             f'<span>{s["turns"]} agent turns</span><span>{s["seconds"] // 60} min {s["seconds"] % 60} s</span><span>${s["cost"]:.2f}</span>'
+             f'<span>OpenShell: {s["denied"]} denied, {s["allowed"]} allowed</span>')
+    if s["has_app"]:
+        facts += '<a href="app/index.html">Open the app they built ▶</a>'
+    page = PAGE.replace("{{TITLE}}", html.escape(project)).replace("{{FACTS}}", facts).replace("{{CARDS}}", "\n".join(cards))
     out = pdir / "replay.html"
     out.write_text(page, encoding="utf-8")
     return out, len(cards)
@@ -70,8 +79,13 @@ PAGE = """<!DOCTYPE html>
   button { font-size: 1rem; padding: .5rem 1.2rem; margin: 0 .3rem; border-radius: 6px; border: 0; cursor: pointer;
            background: #2563eb; color: #fff; }
   #count { color: #94a3b8; margin-left: .6rem; }
+  #facts { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; font-size: .9rem; }
+  #facts > * { background: #1e293b; border-radius: 999px; padding: .3rem .8rem; }
+  #facts .ok { background: #14532d; } #facts .no { background: #7f1d1d; }
+  #facts a { background: #2563eb; color: #fff; text-decoration: none; font-weight: 700; }
 </style></head><body><main>
 <h1>Foundry replay: {{TITLE}} <small>real agent replies from runs.jsonl, every tool call inside an OpenShell sandbox</small></h1>
+<div id="facts">{{FACTS}}</div>
 {{CARDS}}
 </main>
 <div id="bar"><button id="next">Next ▶</button><button id="play">Auto-play</button><button id="all">Show all</button>

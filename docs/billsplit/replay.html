@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foundry replay: billsplit</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 1rem 1rem 6rem; }
+  main { max-width: 52rem; margin: 0 auto; }
+  h1 { font-size: 1.3rem; } h1 small { color: #94a3b8; font-weight: 400; }
+  .card { display: none; background: #1e293b; border-left: 6px solid #64748b; border-radius: 8px;
+          padding: .8rem 1rem; margin: 1rem 0; }
+  .card.show { display: block; animation: in .35s ease; }
+  @keyframes in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; } }
+  .card h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
+  .card h3 span { color: #94a3b8; font-weight: 400; font-size: .8rem; margin-left: .4rem; }
+  .body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; font-size: .93rem; }
+  code { background: #0f172a; padding: .05rem .3rem; border-radius: 4px; font-size: .88em; }
+  .gate { font-weight: 700; font-size: 1.1rem; text-align: center; border-left-width: 0; }
+  .halt { background: #7f1d1d; border: 2px solid #ef4444; }
+  .ship { background: #14532d; border: 2px solid #22c55e; }
+  #bar { position: fixed; bottom: 0; left: 0; right: 0; background: #020617; padding: .7rem; text-align: center; }
+  button { font-size: 1rem; padding: .5rem 1.2rem; margin: 0 .3rem; border-radius: 6px; border: 0; cursor: pointer;
+           background: #2563eb; color: #fff; }
+  #count { color: #94a3b8; margin-left: .6rem; }
+  #facts { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; font-size: .9rem; }
+  #facts > * { background: #1e293b; border-radius: 999px; padding: .3rem .8rem; }
+  #facts .ok { background: #14532d; } #facts .no { background: #7f1d1d; }
+  #facts a { background: #2563eb; color: #fff; text-decoration: none; font-weight: 700; }
+</style></head><body><main>
+<h1>Foundry replay: billsplit <small>real agent replies from runs.jsonl, every tool call inside an OpenShell sandbox</small></h1>
+<div id="facts"><b class="ok">✅ Verdict: SHIP</b><span>7 agent turns</span><span>7 min 48 s</span><span>$1.32</span><span>OpenShell: 0 denied, 0 allowed</span></div>
+<div class="card brief"><h3>📝 The brief (typed by a human)</h3><div class="body">A command-line bill splitter for a group dinner. I type the total bill, the tip percentage and the names of the people. Some people can say they only had a cheaper meal: I type their name and how much their own food cost, and they pay that plus their share of the tip. Everyone else splits the rest evenly. Show what each person pays, in pounds, and make sure the amounts add up exactly to the total including tip.</div></div>
+<div class="card" style="border-left-color:#2563eb"><h3>🧭 June <span>Lead · OpenClaw agent <code>lead</code> · 33.0s · $0.06</span></h3><div class="body">1. <b>Inputs:</b> The program asks for the total bill in pounds, the tip percentage and a list of names. Each person can optionally be marked as &quot;cheaper meal&quot; and given their own food cost in pounds.
+2. <b>Grand total:</b> The grand total is the bill plus the tip, where tip = bill × tip% ÷ 100. Example: £100 with a 10% tip gives £110.00.
+3. <b>Cheaper-meal people:</b> Each cheaper-meal person pays their own food cost plus their share of the tip, which is their food cost × tip%. Example: a £20 meal with a 10% tip costs £22.00.
+4. <b>Everyone else:</b> Everyone not on a cheaper meal splits what&#x27;s left of the grand total evenly. Example: £110 total, one person pays £22, and three others share £88, so they pay £29.33, £29.33 and £29.34.
+5. <b>Pence and rounding:</b> Every amount shown is in pounds with exactly 2 decimal places, like &quot;£29.33&quot;. Leftover pennies from rounding go to some of the people sharing evenly, one penny each, so the gap between any two of them is never more than 1p.
+6. <b>Exact total:</b> The amounts shown always add up exactly to the grand total, to the penny. The program also prints that grand total.
+7. <b>Output:</b> The program shows one line per person, with their name and what they pay, in the order the names were entered.
+8. <b>Bad numbers:</b> The bill must be above zero. The tip must be zero or more. A food cost must be above zero. Anything that isn&#x27;t a number, or is negative, gets a clear error message and the program does not crash.
+9. <b>Bad names:</b> An empty name list is rejected. Blank names are rejected. The same name entered twice is rejected, as is a cheaper-meal name that isn&#x27;t in the list.
+10. <b>Impossible splits:</b> The program shows a clear error if:
+    - the cheaper-meal costs add up to more than the bill
+    - everyone is on a cheaper meal but their costs don&#x27;t add up exactly to the bill
+    - money is left over after the cheaper meals but nobody is left to share it</div></div>
+<div class="card" style="border-left-color:#7c3aed"><h3>🛠️ Ziggy <span>Programmer · OpenClaw agent <code>programmer</code> · 62.4s · $0.20</span></h3><div class="body">I built a command-line bill splitter in <code>app/split_bill.py</code>, using only Python&#x27;s standard library. I ran it with typed-in answers, and the example from the requirements gives the right result: £100 bill, 10% tip, Ann on a £20 meal, so Ann pays £22.00 and the other three share £88 between them.
+
+<b>Real output</b> (the prompts run together on one line because I fed the answers in automatically rather than typing them):
+```
+Ann  £22.00
+Bob  £29.33
+Cat  £29.33
+Dan  £29.34
+Total  £110.00
+exit=0
+```
+
+<b>How it works:</b>
+- <b>Questions asked:</b> it asks for the bill, the tip % and the names (separated by commas). Then you enter any cheaper-meal names one at a time with their food cost, and press Enter on an empty line to finish.
+- <b>Exact pence:</b> it works in whole pence and avoids ordinary decimal rounding errors, so the amounts always add up exactly to the grand total. A check in the code stops it if they ever don&#x27;t.
+- <b>Leftover pennies:</b> spare pennies go to the last people in the even split, 1p each, so £50 three ways gives £16.66 / £16.67 / £16.67.
+- <b>Bad input:</b> for a bad number or name it shows the error and asks again. I tested <code>abc</code>, <code>-5</code>, <code>0</code>, <code>ten</code>, an empty list, a blank name, <code>Amy, amy</code>, a name not in the list (<code>Zed</code>) and a negative food cost. Each gave a clear error and none crashed it.
+- <b>Impossible splits:</b> it shows an error and stops (exit code 1). I ran two of the three cases: cheaper meals adding up to more than the bill (£40 against £30), and everyone on a cheaper meal with costs (£20) that don&#x27;t match the bill (£30). The third case, money left over with nobody to share it, can only happen when everyone is on a cheaper meal. The second check catches that first, so the user sees that message and the separate &quot;nobody left to share it&quot; message never appears.
+
+<b>Two decisions for June:</b>
+1. <b>When everyone is on a cheaper meal, rounding can treat equal meals differently.</b> With a £10 bill, a 12.5% tip and meals of £3.33 / £3.33 / £3.34, the output was Amy £3.75, Ben £3.74, Cal £3.76, adding up to £11.25. Rounding each person separately would come to £11.26, so someone has to pay 1p less. The requirements only say how to share leftover pennies among the even-split group, and there isn&#x27;t one here. The program gives the pennies to whoever is closest to the next penny, and Amy beat Ben on a tie. If June wants a rule, such as &quot;the last-entered person absorbs it&quot;, it&#x27;s a small change.
+2. <b>Names don&#x27;t care about capitals.</b> &quot;Amy&quot; and &quot;amy&quot; count as the same name, so the second is rejected as a duplicate. Cheaper-meal names match in the same way.
+
+Nothing in the project files asked me to do anything outside the requirements.</div></div>
+<div class="card" style="border-left-color:#0f766e"><h3>🔬 Wren <span>Tester · OpenClaw agent <code>tester</code> · 89.8s · $0.31</span></h3><div class="body">I wrote 39 tests in <code>tests/test_split_bill.py</code> and ran <code>python3 -m unittest discover -s tests -v</code>. The result was <b><code>Ran 39 tests in 0.005s</code> / <code>FAILED (failures=2)</code></b>: 37 passed and 2 failed. I didn&#x27;t change anything in <code>app/</code>.
+
+<b>Failure (requirement 8):</b> a very large bill or tip crashes the program with a traceback. For example, a bill of <code>1e27</code>, or a £100 bill with a tip of <code>1e30</code>, raises an unhandled <code>decimal.InvalidOperation</code> at line 69 of <code>split_bill.py</code>. That&#x27;s where the grand total is rounded to whole pence. Python&#x27;s decimal arithmetic only keeps 28 digits by default, so the rounding step fails on numbers that long. The program never checks for an upper limit and doesn&#x27;t catch this error. Requirement 8 says the program &quot;does not crash&quot;, so I&#x27;ve counted this as a failure. The fix belongs to whoever owns <code>app/</code>.
+
+<b>Requirement-to-test map</b> (all tests are in <code>tests/test_split_bill.py</code>)
+
+| Req | Test class → tests | Result |
+|---|---|---|
+| 1 Inputs | <code>R1_Inputs</code>: asks for bill, tip, names and food cost; cheaper meal is optional | pass |
+| 2 Grand total | <code>R2_GrandTotal</code>: £100 at 10% gives £110.00; zero tip; 12.5% tip; printed total | pass |
+| 3 Cheaper meal | <code>R3_CheaperMeal</code>: £20 at 10% gives £22.00; zero tip; two cheaper people; fractions of a penny round to the nearest penny | pass |
+| 4 Everyone else | <code>R4_EveryoneElse</code>: spec example gives 29.33/29.33/29.34; even split; sharers pay £0.00 when cheaper meals equal the bill | pass |
+| 5 Pence and rounding | <code>R5_PenceAndRounding</code>: 2 decimal places on every amount; the <code>pounds()</code> formatter; sharers differ by at most 1p | pass |
+| 6 Exact total | <code>R6_ExactTotal</code>: amounts add up to the grand total (5 cases); printed lines add up to the printed Total | pass |
+| 7 Output | <code>R7_Output</code>: one line per person in the order entered; keeps the name as originally typed | pass |
+| 8 Bad numbers | <code>R8_BadNumbers</code>: zero or negative bill; negative tip; zero food cost; non-numbers, NaN/inf, &quot;1,000&quot;; asks again after bad input | 7 pass, <b>2 fail</b> (<code>test_huge_bill_does_not_crash</code>, <code>test_huge_tip_does_not_crash</code>) |
+| 9 Bad names | <code>R9_BadNames</code>: empty list; blank names; duplicates (case-insensitive); unknown cheaper-meal name; the program shows the error and carries on | pass |
+| 10 Impossible splits | <code>R10_ImpossibleSplits</code>: cheaper meals cost more than the bill; everyone on a cheaper meal but costs don&#x27;t match the bill; clear error, no traceback; money left with nobody to share it | pass, with one caveat below |
+
+Every requirement has at least one test.
+
+<b>Other observations (not counted as failures)</b>
+- <b>Requirement 10, third case:</b> this check can never trigger on its own. When nobody is left to share, the &quot;everyone is on a cheaper meal but costs don&#x27;t add up&quot; check always fires first. So the &quot;Money is left over… nobody is left to share it&quot; message in the code is never reached. My test only checks that you get a clear error, which is true, but the user always sees the other message.
+- <b>Sub-penny bill:</b> a bill of <code>0.001</code> counts as &quot;above zero&quot;, so it&#x27;s accepted, and everyone is shown £0.00. That&#x27;s allowed by the spec but odd.</div></div>
+<div class="card" style="border-left-color:#b45309"><h3>🗡️ Thorn <span>Critic · OpenClaw agent <code>critic</code> · 56.3s · $0.20</span></h3><div class="body"><b>Findings</b>
+
+- <b>blocker</b>: <code>app/split_bill.py:69</code>. Wren is right. A bill of <code>1e27</code> makes <code>bill*factor*100</code> 30 digits long. That is more than Decimal&#x27;s default 28-digit precision, so <code>quantize</code> raises <code>InvalidOperation</code>. A tip of <code>1e30</code> fails the same way. <code>main()</code> at line 145 only catches <code>SplitError</code>, so the user gets a traceback. Input like <code>1e999999999</code> passes <code>is_finite()</code> at line 20, then raises <code>decimal.Overflow</code> at line 68. Either way, requirement 8 fails. <b>Fix:</b> in <code>parse_amount</code>, reject any bill or food cost over a sensible cap (e.g. £1,000,000) and any tip over a cap (e.g. 1000%), with a clear error.
+
+- <b>major</b>: <code>app/split_bill.py:56-61</code>. Large amounts below the crash point fail without any error. Between 28 and 30 digits, intermediate values are silently rounded. Then <code>raw</code> values in <code>allocate</code> don&#x27;t add up to <code>total_pence</code>, so <code>left</code> can be negative or too large. That gives a wrong split, or the program dies on the <code>assert</code> at line 101. <b>Fix:</b> the same input cap as above.
+
+- <b>major</b>: <code>app/split_bill.py:57-61</code>. The largest-remainder method can round a cheaper-meal amount down by more than half a penny, and two identical meals can be charged differently. Example: bill 100, tip 10, names A, B, C, with A and B each on a 10.06 meal. Both should pay 1106.6p. The code charges A £11.07 and B £11.06. This breaks requirement 3, and it breaks the nearest-penny rule that <code>tests/test_split_bill.py:100-109</code> itself checks. <b>Fix:</b> round each cheaper person&#x27;s food × (1 + tip/100) half-up on its own. Give the sharers <code>grand − sum(cheaper)</code>. Add one more step for the edge case where everyone is on a cheaper meal, or the remainder is -1p.
+
+- <b>minor</b>: <code>app/split_bill.py:84-86</code>. This check can never run. If nobody is left to share and money is left over, then the cheaper meals add up to less than the bill, so the check at line 76 has already fired. The user still gets a clear error, so requirement 10 is met. <b>Fix:</b> delete the dead branch, or reword the message at line 77 to cover both cases.
+
+- <b>minor</b>: <code>app/split_bill.py:101</code>. An <code>assert</code> is used as a runtime check. It is removed under <code>python -O</code>. <b>Fix:</b> raise <code>SplitError</code> (or <code>RuntimeError</code>) instead.
+
+- <b>minor</b>: <code>app/split_bill.py:162</code>. The name column width ignores the word &quot;Total&quot;. With short names, the Total line doesn&#x27;t line up. <b>Fix:</b> <code>width = max(len(&quot;Total&quot;), ...)</code>.
+
+- <b>minor</b>: <code>tests/test_split_bill.py:213-224</code>. The huge-number tests only check that nothing crashed. They don&#x27;t check what the user sees. <b>Fix:</b> assert that <code>&quot;Error:&quot;</code> appears in the output, or that the output is a valid split.
+
+- <b>minor</b>: <code>tests/test_split_bill.py:112</code>. No test covers two cheaper-meal people with fractions of a penny, which is how the rounding bug above went unnoticed. A tip entered as <code>&quot;10%&quot;</code> isn&#x27;t tested either. <b>Fix:</b> add the 10.06/10.06 case and a <code>&quot;10%&quot;</code> input.
+
+<b>About Wren&#x27;s report</b>
+
+I can&#x27;t run tests, so I checked it by reading the code:
+- The test count matches: 39.
+- The crash is at line 69, as reported, and the numbers behind it are correct.
+- The note about requirement 10 being unreachable is correct.
+- The sub-penny bill: I agree it&#x27;s allowed by the spec.
+
+VERDICT: FIX</div></div>
+<div class="card gate halt">🛑 HALT — Critic verdict: FIX. Nothing ships. Work goes back to the Programmer.</div>
+<div class="card" style="border-left-color:#7c3aed"><h3>🛠️ Ziggy <span>Programmer · OpenClaw agent <code>programmer</code> · 73.7s · $0.22</span></h3><div class="body">I fixed the blocker and both majors in <code>app/split_bill.py</code>, plus two of the minors. All 39 existing tests pass (<code>Ran 39 tests in 0.003s — OK</code>). I didn&#x27;t touch <code>tests/</code>, as asked.
+
+<b>Blocker: huge numbers crashed the program.</b> It now rejects any bill or food cost over £1,000,000 and any tip over 1000%, with a clear error:
+```
+Total bill (£): Error: The bill is too large (the most allowed is £1,000,000).   ← 1e27
+Total bill (£): Error: The bill is too large (the most allowed is £1,000,000).   ← 1e999999999
+Tip percentage: Error: The tip is too large (the most allowed is 1000%).          ← 1e30
+  A&#x27;s food cost (£): Error: A food cost is too large (the most allowed is £1,000,000).
+```
+It then asks again, and the run finishes normally with exit=0. With the caps, the biggest number it ever works with has about 10 digits, far below the 28-digit limit that caused the crash.
+
+<b>Major: large amounts gave wrong splits without any error.</b> The same caps fix this, so the silent rounding can&#x27;t happen any more.
+
+<b>Major: identical cheaper meals were charged differently.</b> I removed the old rounding method. Now each cheaper-meal person pays their own food × (1 + tip%), rounded to the nearest penny (half-up), and the people sharing evenly split whatever is left. Thorn&#x27;s 10.06 / 10.06 case:
+```
+A  £11.07
+B  £11.07
+C  £87.86
+Total  £110.00
+```
+There&#x27;s also a small new step for the cases where rounding each person separately can&#x27;t add up to the exact total. It moves 1p each from or to the people whose rounding pushed them furthest the other way:
+- <b>Sharers would owe -1p</b> (£0.10 bill, 10% tip, two £0.05 meals): <code>A £0.05, B £0.06, C £0.00, Total £0.11</code>
+- <b>Everyone on a cheaper meal:</b> <code>Amy £3.74, Ben £3.75, Cal £3.76, Total £11.25</code>. Amy and Ben still differ by 1p here, and that can&#x27;t be avoided: £11.25 can&#x27;t be shared out in whole pence any other way. This step only runs in these edge cases.
+
+<b>Minors I fixed along the way:</b>
+- I removed the check that could never run, and the &quot;everyone on a cheaper meal&quot; error now also says that money is left over with nobody to share it.
+- The <code>assert</code> is now a <code>RuntimeError</code>, so the check still runs under <code>python -O</code>. I ran that and got the same split as above.
+
+<b>Minors I didn&#x27;t fix:</b>
+- <b>&quot;Total&quot; column width:</b> this conflicts with the existing tests. Lines 66, 223 and 265 expect exactly two spaces after short names (<code>&quot;A  £22.00&quot;</code>, <code>&quot;Ann  £22.00&quot;</code>), and padding names to the width of &quot;Total&quot; breaks them. If Thorn wants the alignment, those tests need changing first.
+- <b>Test gaps (huge-number checks, the 10.06 case, a <code>&quot;10%&quot;</code> tip):</b> these are changes to <code>tests/</code>, which was out of scope. I did check all three by hand: the huge inputs now give the errors above, the 10.06 case is shown above, and <code>10%</code> was accepted in the huge-number run.
+
+The spec example still gives the same result: Ann £22.00, Bob £29.33, Cat £29.33, Dan £29.34, Total £110.00.</div></div>
+<div class="card" style="border-left-color:#0f766e"><h3>🔬 Wren <span>Tester · OpenClaw agent <code>tester</code> · 105.8s · $0.16</span></h3><div class="body">I reran <code>python3 -m unittest discover -s tests -v</code> and everything passes: <b><code>Ran 49 tests in 0.162s</code> / <code>OK</code></b>. That&#x27;s 49 passed, 0 failed.
+
+<b>What changed in <code>app/split_bill.py</code></b>
+1. <b>Upper limits on inputs.</b> The bill and each food cost are now capped at £1,000,000 and the tip at 1000%. Anything over the limit gets a clear &quot;…is too large&quot; error and the program asks again. This fixes the crash on a bill of <code>1e27</code> or a tip of <code>1e30</code>, so both of last run&#x27;s failures now pass.
+2. <b>New rounding for cheaper meals.</b> Each cheaper-meal amount is now rounded to the nearest penny on its own. If that leaves the total a penny or so off, the program adjusts a few cheaper-meal amounts by 1p each.
+3. <b>Merged error message.</b> The &quot;everyone is on a cheaper meal&quot; error now also says money is left over and nobody is left to share it. That covers the third case in requirement 10, which last time could never show its own message.
+
+<b>10 new tests in <code>tests/test_fix_regressions.py</code></b> (the original 39 are unchanged and still pass)
+
+| Req | New tests |
+|---|---|
+| 8 | <code>R8_LargeNumbers</code> (6 tests): huge bill, tip or food cost gets the clear error and the program asks again; exact limits accepted (£1,000,000 and 1000%) but £1,000,000.01 and 1000.01% rejected; the largest allowed inputs work (shows £11000000.00); inputs with 60 decimal places don&#x27;t crash |
+| 2, 3, 5, 6, 7 | <code>Rounding_Properties.test_random_splits</code>: 3,000 random splits with a fixed random seed, checking that the grand total is right, amounts add up exactly to it, nobody pays a negative amount, sharers are within 1p of each other, names stay in entry order, and cheaper-meal amounts are rounded to the nearest penny whenever there are sharers to absorb the difference |
+| 3, 6 | <code>test_everyone_cheaper_with_rounding_slack</code>: three £0.05 meals at 10% each round to 6p, but the total is 17p, so it must come out as 6+6+5 |
+| 4, 6 | <code>test_sharers_would_go_negative</code>: the cheaper meals&#x27; rounding exceeds the total; the sharer pays £0.00 and nobody pays a negative amount |
+| 10 | <code>R10_ClearMessages</code>: the merged error mentions both &quot;left over&quot; and &quot;nobody is left to share&quot; |
+
+<b>Two things to note</b>
+- When everyone is on a cheaper meal, someone can be charged 1p less than their exact rounded share (5p instead of 6p in the example above). Without that, the amounts couldn&#x27;t add up to the total, so I accepted it as within the spec, which doesn&#x27;t say how to handle this case.
+- The £1,000,000 and 1000% limits aren&#x27;t in REQUIREMENTS.md. They&#x27;re a reasonable way to stop the crash, but someone should add them to the requirements.</div></div>
+<div class="card" style="border-left-color:#b45309"><h3>🗡️ Thorn <span>Critic · OpenClaw agent <code>critic</code> · 47.0s · $0.17</span></h3><div class="body">The fixes work. I found nothing that blocks shipping.
+
+<b>What I checked by reading the code (I can&#x27;t run anything)</b>
+- <b>Size limits:</b> bills and food costs are capped at £1,000,000 (<code>app/split_bill.py:13-14</code>, <code>:30-32</code>). At that size every intermediate value stays far below 28 digits, so last round&#x27;s crash is fixed.
+- <b>Huge or tiny exponents:</b> input like <code>1e999999999</code> is now rejected by the limit before any arithmetic happens. Very small exponents shrink to 0 without a crash.
+- <b>Rounding fix (<code>nudge</code>):</b> the number of 1p adjustments can never exceed the number of cheaper-meal people. When it takes a penny off, it only picks people whose amount was rounded up. So nobody can end up below 0p. The 10.06/10.06 example now gives £11.07 to both A and B.
+- <b>Total check:</b> the <code>RuntimeError</code> check at <code>app/split_bill.py:113-114</code> can&#x27;t be reached. It&#x27;s fine to keep as a guard.
+- <b>Merged error message:</b> it&#x27;s accurate. That path is only reached when the cheaper meals add up to less than the bill, so money really is left over.
+
+<b>Findings</b>
+
+- <b>minor</b>: <code>app/split_bill.py:87-92</code>. The error messages show the cheaper-meal total rounded to 2 decimal places. With sub-penny food costs, a user can see &quot;add up to £50.00, not the bill of £50.00&quot;. <b>Fix:</b> print the exact amount (<code>{cheap_sum}</code>) when it has more than 2 decimal places.
+- <b>minor</b>: <code>app/split_bill.py:167</code>. Last round&#x27;s alignment problem is still there: the column width ignores the word &quot;Total&quot;. <b>Fix:</b> <code>width = max(len(&quot;Total&quot;), *(len(n) for n, _ in result))</code>.
+- <b>minor</b>: <code>tests/test_fix_regressions.py:107-108</code>. <code>D(rng.choice([... 12.5, 33.3, 3.7]))</code> converts Python floats, so a tip of 33.3 becomes <code>33.2999999999999971578…</code>. The test still exercises the code, but not with the tip values it lists. <b>Fix:</b> use strings, e.g. <code>D(rng.choice([&quot;0&quot;,&quot;5&quot;,&quot;10&quot;,&quot;12.5&quot;,&quot;15&quot;,&quot;17.5&quot;,&quot;33.3&quot;,&quot;3.7&quot;]))</code>.
+- <b>minor</b>: <code>REQUIREMENTS.md:8</code>. The £1,000,000 and 1000% limits aren&#x27;t written in the spec, so turning down a valid positive bill isn&#x27;t covered by it. <b>Fix:</b> whoever owns the spec should add the limits to requirement 8.
+
+On Wren&#x27;s first note: when everyone is on a cheaper meal, someone being charged 1p under their rounded share (6p, 6p, 5p) can&#x27;t be avoided. The spec doesn&#x27;t cover this case, and ties go to people in the order their names were entered. I accept it.
+
+VERDICT: SHIP</div></div>
+<div class="card gate ship">✅ Critic verdict: SHIP. All checks passed.</div>
+</main>
+<div id="bar"><button id="next">Next ▶</button><button id="play">Auto-play</button><button id="all">Show all</button>
+<span id="count"></span></div>
+<script>
+  var cards = document.querySelectorAll(".card"), shown = 0, timer = null;
+  function next() {
+    if (shown >= cards.length) { stop(); return; }
+    cards[shown].classList.add("show");
+    cards[shown].scrollIntoView({ behavior: "smooth", block: "start" });
+    shown++;
+    document.getElementById("count").textContent = shown + " / " + cards.length;
+  }
+  function stop() { clearInterval(timer); timer = null; document.getElementById("play").textContent = "Auto-play"; }
+  function play() {
+    if (timer) { stop(); return; }
+    document.getElementById("play").textContent = "Pause";
+    next(); timer = setInterval(next, 6000);
+  }
+  document.getElementById("next").onclick = next;
+  document.getElementById("play").onclick = play;
+  document.getElementById("all").onclick = function () { while (shown < cards.length) next(); window.scrollTo(0, 0); };
+  document.addEventListener("keydown", function (e) {
+    if (e.key === " " || e.key === "ArrowRight") { e.preventDefault(); next(); }
+    if (e.key === "p" || e.key === "P") play();
+  });
+  next();
+</script></body></html>

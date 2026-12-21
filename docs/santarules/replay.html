@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foundry replay: santarules</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 1rem 1rem 6rem; }
+  main { max-width: 52rem; margin: 0 auto; }
+  h1 { font-size: 1.3rem; } h1 small { color: #94a3b8; font-weight: 400; }
+  .card { display: none; background: #1e293b; border-left: 6px solid #64748b; border-radius: 8px;
+          padding: .8rem 1rem; margin: 1rem 0; }
+  .card.show { display: block; animation: in .35s ease; }
+  @keyframes in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; } }
+  .card h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
+  .card h3 span { color: #94a3b8; font-weight: 400; font-size: .8rem; margin-left: .4rem; }
+  .body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; font-size: .93rem; }
+  code { background: #0f172a; padding: .05rem .3rem; border-radius: 4px; font-size: .88em; }
+  .gate { font-weight: 700; font-size: 1.1rem; text-align: center; border-left-width: 0; }
+  .halt { background: #7f1d1d; border: 2px solid #ef4444; }
+  .ship { background: #14532d; border: 2px solid #22c55e; }
+  #bar { position: fixed; bottom: 0; left: 0; right: 0; background: #020617; padding: .7rem; text-align: center; }
+  button { font-size: 1rem; padding: .5rem 1.2rem; margin: 0 .3rem; border-radius: 6px; border: 0; cursor: pointer;
+           background: #2563eb; color: #fff; }
+  #count { color: #94a3b8; margin-left: .6rem; }
+  #facts { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; font-size: .9rem; }
+  #facts > * { background: #1e293b; border-radius: 999px; padding: .3rem .8rem; }
+  #facts .ok { background: #14532d; } #facts .no { background: #7f1d1d; }
+  #facts a { background: #2563eb; color: #fff; text-decoration: none; font-weight: 700; }
+</style></head><body><main>
+<h1>Foundry replay: santarules <small>real agent replies from runs.jsonl, every tool call inside an OpenShell sandbox</small></h1>
+<div id="facts"><b class="ok">✅ Verdict: SHIP</b><span>4 agent turns</span><span>5 min 20 s</span><span>$0.99</span><span>OpenShell: 0 denied, 56 allowed</span><a href="app/index.html">Open the app they built ▶</a></div>
+<div class="card brief"><h3>📝 The brief (typed by a human)</h3><div class="body">Build a Christmas Secret Santa drawer WITH RULES as a small web page in app/ (index.html + logic.js). I type the people taking part, one name per line. Below that I add rules, one per line, of two kinds: &quot;A and B&quot; means A and B must NOT draw each other (couples, siblings), and &quot;X -&gt; Y&quot; means last year X already gave to Y, so X must not give to Y again this year. Press a button and it shows who gives to whom. The normal rules still hold: nobody draws themselves, everybody gives exactly one gift and receives exactly one gift, and the draw is random each time (pick fairly among all the valid draws). If the rules make a valid draw impossible, show a clear error that says no draw fits the rules. Blank names ignored; duplicate names, fewer than 3 people, and a rule naming someone not in the list all give clear errors. Make the page look festive (Christmas colours, no images or external files).</div></div>
+<div class="card" style="border-left-color:#2563eb"><h3>🧭 Maya <span>Lead · OpenClaw agent <code>lead</code> · 17.0s · $0.05</span></h3><div class="body">1. <b>Files and layout:</b> The app is two files, <code>app/index.html</code> and <code>app/logic.js</code>. The page has a names box (one name per line), a rules box (one rule per line), a &quot;Draw&quot; button and an area that shows the result. It works without loading any outside files, images or internet resources.
+2. <b>Cleaning up names:</b> Spaces at the start and end of each name are removed, and blank lines are ignored. Names are compared ignoring capital letters, so &quot;anna&quot; and &quot;Anna&quot; count as the same person.
+3. <b>Name errors:</b> If fewer than 3 names are left after cleanup, a clear error says so. If any name appears twice, a clear error names the duplicate. In both cases no draw is shown.
+4. <b>Reading rules:</b> A line like <code>A and B</code> means A and B must not draw each other in either direction. A line like <code>X -&gt; Y</code> means only that X must not give to Y. Extra spaces around names and symbols are allowed, and blank rule lines are ignored.
+5. <b>Rule errors:</b> A clear error appears, and no draw is shown, if a rule:
+   - doesn&#x27;t match either format (for example <code>A or B</code>)
+   - names someone who isn&#x27;t in the list (the error names them)
+   - names the same person twice (for example <code>A and A</code>)
+6. <b>Basic draw rules:</b> Every person gives exactly one gift and receives exactly one gift, and nobody draws themselves. Tested over 1,000 draws for several groups, including groups of 3.
+7. <b>Rules are followed:</b> No result ever breaks a rule. Pairs from <code>A and B</code> never give to each other, and <code>X -&gt; Y</code> never appears. Tested over 1,000 draws with mixed rules.
+8. <b>Fair and random:</b> Each press of the button makes a fresh random draw. Every valid draw has the same chance of being picked. For example, with 4 people and a few rules, list all the valid draws by hand, run about 10,000 draws, and check that each valid draw comes up about equally often (within normal chance).
+9. <b>Impossible rules:</b> If no draw can fit the rules, a clear message says &quot;no draw fits the rules&quot; and no partial result is shown. Example: 3 people where <code>A and B</code> blocks everything. This must show up quickly (within about 1 second for up to 20 people) and must never freeze the page.
+10. <b>Results and look:</b> The result shows one line per person, &quot;Giver → Receiver&quot;, for everyone. Errors look clearly different from results. The page uses Christmas colours (red, green, white or gold) made only with styling, with no image files.</div></div>
+<div class="card" style="border-left-color:#7c3aed"><h3>🛠️ Nova <span>Programmer · OpenClaw agent <code>programmer</code> · 141.6s · $0.37</span></h3><div class="body">I built the Secret Santa drawer in <code>app/</code>, and all the requirement checks I ran in Node pass. I couldn&#x27;t open <code>app/index.html</code> in a browser here, so the page itself hasn&#x27;t been clicked through. Only the logic was run.
+
+<b>What&#x27;s in <code>app/</code></b> (two files):
+- <b><code>app/logic.js</code></b> holds the rules as plain functions. It reads the names (trims spaces, skips blank lines, ignores capitals, catches duplicates and groups under 3). It reads both rule types (<code>A and B</code> blocks both directions, <code>X -&gt; Y</code> blocks one) and gives a clear error for an unknown format, an unknown person or the same person twice. Then it makes the draw.
+- <b><code>app/index.html</code></b> has the names box, the rules box, a 🎁 Draw button and a results area that lists &quot;Giver → Receiver&quot;. The look is red, green, white and gold, made with styling only. Errors show in a dashed red box with a ⚠ so they look clearly different from results. The only file it loads is <code>logic.js</code>, with no links to the internet.
+
+<b>How the draw stays fair and fast:</b> before each draw, the code counts every valid way to finish the draw from each point. It then picks each person&#x27;s recipient with the right odds, so every valid draw is equally likely. If the count is zero, it shows &quot;No draw fits the rules&quot; straight away. For groups over 20 it switches to a slower fallback that I haven&#x27;t tested.
+
+<b>Real output</b> from <code>node tests/test_logic.js</code> (the test script is in <code>tests/</code>, so <code>app/</code> stays two files):
+```
+PASS 2 trims &amp; skips blanks
+PASS 3 fewer than 3 names  Need at least 3 people, but only 2 names were given.
+PASS 3 duplicate (case-insensitive) named  Duplicate name: &quot;anna&quot; appears more than once (names ignore capital letters).
+PASS 4 parses &#x27;and&#x27; (both ways) + &#x27;-&gt;&#x27; with spaces
+PASS 5 bad format  Rule &quot;Anna or Ben&quot; is not understood. Use &quot;A and B&quot; or &quot;X -&gt; Y&quot;.
+PASS 5 unknown person named  Rule &quot;Anna and Zed&quot; names &quot;Zed&quot;, who is not in the list of people.
+PASS 5 same person twice  Rule &quot;Anna and anna&quot; names the same person twice.
+PASS 6 1000 draws valid, n=3
+PASS 6 1000 draws valid, n=4
+PASS 6 1000 draws valid, n=7
+PASS 6 1000 draws valid, n=12
+PASS 6 1000 draws valid, n=20
+PASS 7 1000 draws with mixed rules never break a rule
+   valid draws (receivers of A,B,C,D): {&quot;CDAB&quot;:2569,&quot;CDBA&quot;:2487,&quot;DCAB&quot;:2423,&quot;DCBA&quot;:2521} expected each ~2500
+PASS 8 uniform over 4 valid draws (chi2=4.52 &lt; 16.27)
+PASS 9 impossible (3 people, A and B)  No draw fits the rules. Please remove or change some rules.
+PASS 9 impossible, 20 people, fast  15 ms
+PASS 9 possible, 20 people, fast  14 ms
+
+Sample draw:
+Anna → David
+Ben → Emma
+Chloe → Anna
+David → Ben
+Emma → Chloe
+
+ALL PASSED
+exit=0 took=12s
+```
+
+The fairness check (requirement 8) used 4 people with <code>A and B</code> and <code>C -&gt; D</code>. Brute force finds exactly 4 valid draws, and 10,000 draws split about evenly across them (2,423 to 2,569 each, close to the expected 2,500).
+
+<b>Speed:</b> the very first 20-person draw I timed took 87 ms, and later ones took about 15 ms, all well under the 1-second limit. The page never freezes.
+
+One small caveat on fairness: the counts are stored as ordinary JavaScript numbers. For 20 people they&#x27;re large enough that the odds are rounded very slightly, but the difference is far too small to notice. A draw that breaks a rule is still never picked.</div></div>
+<div class="card" style="border-left-color:#0f766e"><h3>🔬 Quill <span>Tester · OpenClaw agent <code>tester</code> · 97.5s · $0.34</span></h3><div class="body">All 10 requirements have tests, and all 27 tests pass. I ran <code>node --test tests/</code>, which printed:
+
+```
+# tests 27
+# pass 27
+# fail 0
+```
+
+I ran it 5 more times and every run showed <code># pass 27 # fail 0</code>, so the randomness tests are steady. The first run showed <code># pass 26 / # fail 1</code>, but that was my mistake. I had used 3 people with an <code>A and B</code> rule, which is the impossible case from requirement 9, so the app was right to refuse it. I changed that test to 4 people.
+
+The tests are in <code>tests/secret_santa.test.js</code> and use only what comes with Node, no extra packages. The page tests run the page&#x27;s own script against a small fake page in Node. Nothing in <code>app/</code> was changed.
+
+| Req | What the tests check |
+|---|---|
+| <b>R1</b> Files and layout | <code>app/</code> contains only <code>index.html</code> and <code>logic.js</code>. The page has the names box, the rules box, the Draw button and the result area. There are no web addresses, <code>&lt;link&gt;</code>, images, <code>url(</code> or <code>@import</code>, and the only script loaded is <code>logic.js</code>. |
+| <b>R2</b> Cleaning up names | Spaces at the start and end of names are removed, including tabs and Windows line endings, and blank lines are ignored. &quot;anna&quot; and &quot;Anna&quot; count as the same name, in both the names box and the rules. |
+| <b>R3</b> Name errors | You get a clear error with 0, 1 or 2 names, including when blank lines and spaces are cleaned away. A duplicate gives an error that names it. In both cases no draw is shown. |
+| <b>R4</b> Reading rules | <code>A and B</code> blocks both directions and <code>X -&gt; Y</code> blocks one direction only. Extra spaces, <code>-&gt;</code> with no spaces around it, and blank rule lines all work. |
+| <b>R5</b> Rule errors | You get an error and no draw for rules in the wrong format (<code>A or B</code>, <code>A Ben</code>, <code>A &lt;- B</code>, <code>A -&gt;</code>, <code>and B</code>). A rule naming someone not on the list gives an error that names them. <code>A and A</code>, <code>A and a</code> and <code>B -&gt; B</code> also give an error. |
+| <b>R6</b> Basic draw rules | 1,000 draws each for groups of 3, 4, 5, 8 and 12 people. Everyone gives once, receives once, and never draws themselves. |
+| <b>R7</b> Rules are followed | 1,000 draws for 7 people with 6 mixed rules. Also 1,000 draws for 3 people with <code>A -&gt; B</code>, where only one draw is possible and the app always gives it. |
+| <b>R8</b> Fair and random | <b>4 people</b> with <code>A and B</code> and <code>C -&gt; D</code>: I listed the 4 valid draws by hand (CDAB, CDBA, DCAB, DCBA) and ran 10,000 draws. Every result was one of those 4, and a standard statistical test (chi-square) found them equally common. <b>5 people</b> with 3 rules: I let the test list every valid draw and ran 20,000 draws, which were also equally spread. <b>Fresh draw:</b> 50 presses of the button gave many different results. |
+| <b>R9</b> Impossible rules | 3 people with <code>A and B</code> shows &quot;No draw fits the rules&quot; and no pairs. With 20 people, an obvious impossible case and a hidden one each took about 15 ms. A possible but very tight case with 20 people took about 6 ms. On the page, only the error box appears, with no list of pairs. |
+| <b>R10</b> Results and look | The page shows one &quot;Giver → Receiver&quot; line for each person, and every person appears as a giver. Errors use the <code>error</code> style, which has a different background and border from results. The colours red, green, gold and white come from styling only, with no image files. |
+
+A few things the tests cannot fully prove:
+- <b>R1 and R10 are checked in Node, not in a real browser.</b> The tests read the page&#x27;s code and run its script against a fake page. I did not open it in a browser, so whether it looks &quot;clearly different&quot; or &quot;Christmassy&quot; to a person has not been checked by eye.
+- <b>R8 is a statistical test, so it could fail by chance.</b> At the limit I set, the 4-person test should wrongly fail about 1 time in 1,000 runs.
+- <b>Groups larger than 20 work differently.</b> The app uses a separate method for them, and with very tight rules it may give a &quot;rules are too tight&quot; message even when a draw is possible. The requirement only covers up to 20 people, so this is not a failure, but I didn&#x27;t test it.
+- <b>Very large counts can be slightly inexact for close to 20 people.</b> The number of possible draws can get too big for the app to store exactly. The effect on fairness should be extremely small, and I did not test it.</div></div>
+<div class="card" style="border-left-color:#b45309"><h3>🗡️ Slate <span>Critic · OpenClaw agent <code>critic</code> · 63.7s · $0.23</span></h3><div class="body">I found no blockers. Three minor problems are below. I read the files but could not run anything, so the 27/27 pass count comes from Quill and I haven&#x27;t confirmed it.
+
+<b>Findings</b>
+
+- <b>minor</b>, app/logic.js:8,14 and :28,42–44: names are stored in plain <code>{}</code> objects, so built-in keys are treated as names.
+  - A name like &quot;constructor&quot; is flagged as a duplicate even when it appears once.
+  - A rule naming &quot;constructor&quot; or &quot;toString&quot; when they aren&#x27;t on the list passes the <code>in</code> check and returns a function as the index. <code>buildAllowed</code> then throws.
+  - The page clears the result first (index.html:68) and doesn&#x27;t catch the error, so the user sees a blank result instead of an R5 error.
+  - Fix: use <code>Object.create(null)</code> or a <code>Map</code>, and check with <code>hasOwnProperty</code>.
+- <b>minor</b>, app/logic.js:137–145: for more than 20 people, the app gives up after 200,000 random tries.
+  - With tight rules, it can say the rules are too tight when a draw exists. That breaks R6/R7, which set no size limit.
+  - With a very large group it can lock the page for seconds, against R9&#x27;s &quot;never freeze&quot;.
+  - Fix: build one valid draw from the matching and shuffle it with a Markov chain, or cap the group size and say so.
+- <b>minor</b>, tests/secret_santa.test.js: nothing tests groups over 20. <code>hasPerfectMatching</code> and the random-try method are never run, and the switch from 20 to 21 people is unchecked.
+  - Fix: add a 21–25 person case with no rules and one with tight but possible rules.
+
+<b>Notes, not defects</b>
+- <b>R8, 4-person test:</b> the <code>C -&gt; D</code> rule has no effect. C must give to A or B anyway. The test still matches R8&#x27;s example, and the 5-person test checks a one-way rule properly.
+- <b>R8, fresh-draw test:</b> it is weak. 50 clicks giving more than 5 different results proves little, but enough for &quot;fresh draw&quot;.
+- <b>The 26/1 → 27/27 change:</b> the reason holds up. 3 people with <code>A and B</code> cannot be drawn under R9, so the app was right to refuse. Changing to 4 people matches R8&#x27;s own example.
+- <b>Count accuracy near 20 people:</b> close to 20 people the count of possible draws (about 9×10¹⁷) is too big to store exactly. Each step&#x27;s pick is rounded to about 1 part in 10¹⁶, so the effect on fairness is negligible.
+- <b>R1 and R10 checked by eye:</b> not checked. The page&#x27;s colour codes and styling are correct.
+
+VERDICT: SHIP</div></div>
+<div class="card gate ship">✅ Critic verdict: SHIP. All checks passed.</div>
+</main>
+<div id="bar"><button id="next">Next ▶</button><button id="play">Auto-play</button><button id="all">Show all</button>
+<span id="count"></span></div>
+<script>
+  var cards = document.querySelectorAll(".card"), shown = 0, timer = null;
+  function next() {
+    if (shown >= cards.length) { stop(); return; }
+    cards[shown].classList.add("show");
+    cards[shown].scrollIntoView({ behavior: "smooth", block: "start" });
+    shown++;
+    document.getElementById("count").textContent = shown + " / " + cards.length;
+  }
+  function stop() { clearInterval(timer); timer = null; document.getElementById("play").textContent = "Auto-play"; }
+  function play() {
+    if (timer) { stop(); return; }
+    document.getElementById("play").textContent = "Pause";
+    next(); timer = setInterval(next, 6000);
+  }
+  document.getElementById("next").onclick = next;
+  document.getElementById("play").onclick = play;
+  document.getElementById("all").onclick = function () { while (shown < cards.length) next(); window.scrollTo(0, 0); };
+  document.addEventListener("keydown", function (e) {
+    if (e.key === " " || e.key === "ArrowRight") { e.preventDefault(); next(); }
+    if (e.key === "p" || e.key === "P") play();
+  });
+  next();
+</script></body></html>

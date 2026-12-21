@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Build docs/: a small website of every logged run, for people who will not install anything.
+
+    python3 showcase.py
+
+For each project with a runs.jsonl it copies the app the agents built, their tests, the brief, the
+requirements and the logs, builds the replay page, and writes docs/index.html linking them all.
+The WSL user name in file paths is replaced by "user"; nothing else in the logs is changed.
+"""
+import html, re, shutil
+from pathlib import Path
+
+from replay import build
+from report import summary
+
+REPO = Path(__file__).resolve().parent
+DOCS = REPO / "docs"
+KEEP = ["app", "tests", "BRIEF.md", "REQUIREMENTS.md", "runs.jsonl", "audit.log", "transcript.md"]
+
+
+def copy_clean(src, dst):
+    for f in [src] if src.is_file() else sorted(p for p in src.rglob("*") if p.is_file() and "__pycache__" not in p.parts):
+        out = dst / f.relative_to(src.parent)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        text = re.sub(r"/home/[A-Za-z0-9_.-]+", "/home/user", f.read_text(encoding="utf-8"))
+        out.write_bytes(text.encode("utf-8"))
+
+
+def main():
+    shutil.rmtree(DOCS, ignore_errors=True)
+    cards = []
+    runs = [summary(p) for p in sorted((REPO / "projects").iterdir()) if (p / "runs.jsonl").exists()]
+    for s in sorted(runs, key=lambda s: (not s["has_app"], s["name"])):
+        src, dst = REPO / "projects" / s["name"], DOCS / s["name"]
+        for name in KEEP:
+            if (src / name).exists():
+                copy_clean(src / name, dst)
+        build(s["name"], dst)
+        ship = s["verdict"] == "SHIP"
+        brief = " ".join(s["brief"].split())
+        brief = brief[:230] + ("…" if len(brief) > 230 else "")
+        links = ('<a class="go" href="%s/app/index.html">Try the app</a>' % s["name"] if s["has_app"] else "") + \
+                '<a href="%s/replay.html">Watch the agents work</a>' % s["name"]
+        cards.append(
+            f'<article><h2>{html.escape(s["name"])} <b class="{"ok" if ship else "no"}">{s["verdict"]}</b></h2>'
+            f'<p>{html.escape(brief)}</p>'
+            f'<p class="n">{s["turns"]} agent turns · {s["seconds"] // 60} min {s["seconds"] % 60} s · ${s["cost"]:.2f} · '
+            f'OpenShell: {s["denied"]} denied, {s["allowed"]} allowed</p><p>{links}</p></article>')
+    total = sum(s["cost"] for s in runs)
+    shipped = sum(s["verdict"] == "SHIP" for s in runs)
+    page = PAGE.replace("{{CARDS}}", "\n".join(cards)).replace(
+        "{{TOTALS}}", f"{len(runs)} logged runs · {shipped} ended SHIP, {len(runs) - shipped} ended FIX · ${total:.2f} in total")
+    (DOCS / "index.html").write_bytes(page.encode("utf-8"))
+    (DOCS / ".nojekyll").write_text("")
+    assert all((DOCS / s["name"] / "replay.html").exists() for s in runs)
+    print(f"Wrote {DOCS} ({len(runs)} runs, {sum(s['has_app'] for s in runs)} with a web app)")
+
+
+PAGE = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foundry: what the agents built</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #08111b; color: #f6f2ea; margin: 0; padding: 2rem 1rem 4rem; line-height: 1.5; }
+  main { max-width: 60rem; margin: 0 auto; }
+  h1 { font-size: 2.4rem; margin: 0; } h1 span { color: #ffc84a; }
+  .lead { font-size: 1.15rem; max-width: 44rem; } .n, .tot { color: #a9b9c6; font-size: .9rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  article { background: #122130; border: 1px solid #27394a; border-radius: 12px; padding: 1rem 1.1rem; }
+  h2 { font-size: 1.15rem; margin: 0 0 .4rem; display: flex; justify-content: space-between; align-items: center; }
+  h2 b { font-size: .8rem; padding: .15rem .6rem; border-radius: 999px; color: #08111b; }
+  .ok { background: #3ddc84; } .no { background: #ff3b3b; }
+  article p { margin: .5rem 0; font-size: .93rem; }
+  a { color: #9fe3ff; margin-right: 1rem; display: inline-block; white-space: nowrap; } a.go { background: #ffc84a; color: #08111b; padding: .3rem .8rem; border-radius: 6px; text-decoration: none; font-weight: 700; }
+</style></head><body><main>
+<h1>Foun<span>dry</span></h1>
+<p class="lead">Four OpenClaw agents built each of these from a plain-English brief. Every command they ran was inside an
+NVIDIA OpenShell sandbox with no network. Nothing here was edited by hand: the apps, the tests and the logs are as the run left them.</p>
+<p class="tot">{{TOTALS}} · <a href="https://github.com/Jinglejanglejingle96/foundry">Source on GitHub</a></p>
+<div class="grid">
+{{CARDS}}
+</div></main></body></html>
+"""
+
+if __name__ == "__main__":
+    main()

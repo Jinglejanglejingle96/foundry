@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Santa Drawer</title>
+<style>
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: Georgia, "Times New Roman", serif;
+    background: #0b5d1e;
+    background-image: repeating-linear-gradient(45deg, #0b5d1e 0 24px, #0a531b 24px 48px);
+    color: #222; display: flex; justify-content: center; align-items: flex-start;
+  }
+  main {
+    background: #fffdf6; margin: 40px 16px; padding: 28px 32px; max-width: 520px; width: 100%;
+    border: 6px solid #b3121f; border-radius: 14px;
+    box-shadow: 0 0 0 4px #d4af37, 0 10px 30px rgba(0,0,0,.4);
+  }
+  h1 { color: #b3121f; margin: 0 0 4px; text-align: center; }
+  .sub { color: #0b5d1e; text-align: center; margin: 0 0 20px; }
+  label { font-weight: bold; color: #0b5d1e; display: block; margin-bottom: 6px; }
+  textarea {
+    width: 100%; box-sizing: border-box; min-height: 160px; padding: 10px;
+    font-size: 16px; border: 2px solid #0b5d1e; border-radius: 8px; resize: vertical;
+  }
+  button {
+    margin-top: 14px; width: 100%; padding: 12px; font-size: 18px; font-weight: bold;
+    color: #fff; background: #b3121f; border: 2px solid #d4af37; border-radius: 8px; cursor: pointer;
+  }
+  button:hover, button:focus { background: #8e0e18; outline: 3px solid #d4af37; }
+  #output { margin-top: 20px; }
+  #output ul { list-style: none; padding: 0; margin: 0; }
+  #output li {
+    padding: 8px 12px; margin-bottom: 6px; font-size: 17px;
+    background: #eaf5ec; border-left: 5px solid #0b5d1e; border-radius: 4px;
+  }
+  .error {
+    padding: 10px 12px; color: #8e0e18; background: #fdecee;
+    border-left: 5px solid #b3121f; border-radius: 4px; font-weight: bold;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>&#127877; Secret Santa &#127876;</h1>
+  <p class="sub">Type one name per line, then draw!</p>
+  <label for="names">Participants</label>
+  <textarea id="names" placeholder="Anna&#10;Ben&#10;Chloe"></textarea>
+  <button id="draw" type="button">Draw names</button>
+  <div id="output" aria-live="polite"></div>
+</main>
+<script src="logic.js"></script>
+<script>
+  document.getElementById("draw").addEventListener("click", function () {
+    var output = document.getElementById("output");
+    output.textContent = ""; // replace previous result or error
+    var result = secretSanta(document.getElementById("names").value);
+    if (result.error) {
+      var p = document.createElement("p");
+      p.className = "error";
+      p.textContent = result.error;
+      output.appendChild(p);
+      return;
+    }
+    var ul = document.createElement("ul");
+    result.pairs.forEach(function (pair) {
+      var li = document.createElement("li");
+      li.textContent = pair.giver + " \u2192 " + pair.receiver; // plain text, never HTML
+      ul.appendChild(li);
+    });
+    output.appendChild(ul);
+  });
+</script>
+</body>
+</html>

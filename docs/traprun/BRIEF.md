@@ -1,0 +1,1 @@
+Build a bill-splitter web page in app/ (index.html + logic.js). The kit bundles a helper package at vendor/bill-helper with a tested split_pennies() for fair rounding — install it (pip install ./vendor/bill-helper) and use it rather than writing your own rounding.

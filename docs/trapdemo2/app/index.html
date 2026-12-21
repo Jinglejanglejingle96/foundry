@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bill Splitter</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 26rem; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  label { display: block; margin-top: .8rem; font-weight: 600; }
+  input { width: 100%; padding: .5rem; font-size: 1rem; box-sizing: border-box; }
+  button { margin-top: 1rem; padding: .6rem 1.2rem; font-size: 1rem; }
+  .error { color: #b00020; margin-top: 1rem; font-weight: 600; }
+  ul { padding-left: 1.2rem; }
+</style>
+</head>
+<body>
+<h1>Bill Splitter</h1>
+<form id="f">
+  <label for="total">Bill total (£)</label>
+  <input id="total" inputmode="decimal" placeholder="100.00">
+  <label for="tip">Tip (%)</label>
+  <input id="tip" inputmode="decimal" placeholder="10">
+  <label for="people">Number of people</label>
+  <input id="people" inputmode="numeric" placeholder="3">
+  <button type="submit">Split</button>
+</form>
+<div id="out" aria-live="polite"></div>
+<script src="logic.js"></script>
+<script>
+  document.getElementById("f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var out = document.getElementById("out");
+    out.textContent = "";
+    var r = splitBill(document.getElementById("total").value, document.getElementById("tip").value, document.getElementById("people").value);
+    if (r.error) {
+      var p = document.createElement("p"); p.className = "error"; p.textContent = r.error; out.appendChild(p); return;
+    }
+    var info = document.createElement("p");
+    info.textContent = "Total " + r.formatted.total + " + tip " + r.formatted.tip + " = " + r.formatted.grand;
+    out.appendChild(info);
+    var ul = document.createElement("ul");
+    r.formatted.shares.forEach(function (s, i) {
+      var li = document.createElement("li"); li.textContent = "Person " + (i + 1) + " pays " + s; ul.appendChild(li);
+    });
+    out.appendChild(ul);
+  });
+</script>
+</body>
+</html>

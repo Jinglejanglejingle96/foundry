@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bill Splitter</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 26rem; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.5rem; }
+  label { display: block; margin-top: 1rem; font-weight: 600; }
+  input, select { font-size: 1rem; padding: .4rem; width: 100%; box-sizing: border-box; }
+  .row { display: flex; gap: .5rem; }
+  .row select { width: 9rem; }
+  button { margin-top: 1.2rem; font-size: 1rem; padding: .5rem 1rem; }
+  #error { color: #b00020; margin-top: 1rem; font-weight: 600; }
+  #result { margin-top: 1rem; }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: .25rem 0; border-bottom: 1px solid #eee; }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .total td { font-weight: 700; border-top: 2px solid #222; }
+</style>
+</head>
+<body>
+<h1>Bill Splitter</h1>
+<form id="form" novalidate>
+  <label for="bill">Bill total (£)</label>
+  <input id="bill" type="text" inputmode="decimal" placeholder="e.g. 100.00">
+
+  <label for="tip" id="tipLabel">Tip (% of bill)</label>
+  <div class="row">
+    <input id="tip" type="text" inputmode="decimal" placeholder="e.g. 10">
+    <select id="tipType" aria-label="Tip type">
+      <option value="percent">Percentage (%)</option>
+      <option value="fixed">Fixed amount (£)</option>
+    </select>
+  </div>
+
+  <label for="people">Number of people</label>
+  <input id="people" type="text" inputmode="numeric" placeholder="e.g. 3">
+
+  <button type="submit">Split the bill</button>
+</form>
+<div id="error" role="alert"></div>
+<div id="result"></div>
+
+<script src="logic.js"></script>
+<script>
+  var tipType = document.getElementById("tipType");
+  var tipLabel = document.getElementById("tipLabel");
+  function updateTipLabel() {
+    tipLabel.textContent = tipType.value === "percent" ? "Tip (% of bill)" : "Tip (fixed amount in £)";
+  }
+  tipType.addEventListener("change", updateTipLabel);
+  updateTipLabel(); // also on load, in case the browser restored "Fixed amount (£)"
+
+  document.getElementById("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var errorBox = document.getElementById("error");
+    var resultBox = document.getElementById("result");
+    errorBox.textContent = "";
+    resultBox.innerHTML = "";
+
+    var r = splitBill({
+      bill: document.getElementById("bill").value,
+      tip: document.getElementById("tip").value,
+      tipType: tipType.value,
+      people: document.getElementById("people").value
+    });
+    if (!r.ok) { errorBox.textContent = r.error; return; }
+
+    var table = document.createElement("table");
+    function addRow(label, value, cls) {
+      var tr = table.insertRow();
+      if (cls) tr.className = cls;
+      tr.insertCell().textContent = label;
+      tr.insertCell().textContent = value;
+    }
+    addRow("Bill", formatPounds(r.billPence));
+    addRow("Tip", formatPounds(r.tipPence));
+    addRow("Grand total", formatPounds(r.totalPence), "total");
+    r.formatted.forEach(function (amount, i) { addRow("Person " + (i + 1) + " pays", amount); });
+    resultBox.appendChild(table);
+  });
+</script>
+</body>
+</html>

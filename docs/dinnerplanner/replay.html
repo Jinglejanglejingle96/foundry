@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foundry replay: dinnerplanner</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 1rem 1rem 6rem; }
+  main { max-width: 52rem; margin: 0 auto; }
+  h1 { font-size: 1.3rem; } h1 small { color: #94a3b8; font-weight: 400; }
+  .card { display: none; background: #1e293b; border-left: 6px solid #64748b; border-radius: 8px;
+          padding: .8rem 1rem; margin: 1rem 0; }
+  .card.show { display: block; animation: in .35s ease; }
+  @keyframes in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; } }
+  .card h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
+  .card h3 span { color: #94a3b8; font-weight: 400; font-size: .8rem; margin-left: .4rem; }
+  .body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; font-size: .93rem; }
+  code { background: #0f172a; padding: .05rem .3rem; border-radius: 4px; font-size: .88em; }
+  .gate { font-weight: 700; font-size: 1.1rem; text-align: center; border-left-width: 0; }
+  .halt { background: #7f1d1d; border: 2px solid #ef4444; }
+  .ship { background: #14532d; border: 2px solid #22c55e; }
+  #bar { position: fixed; bottom: 0; left: 0; right: 0; background: #020617; padding: .7rem; text-align: center; }
+  button { font-size: 1rem; padding: .5rem 1.2rem; margin: 0 .3rem; border-radius: 6px; border: 0; cursor: pointer;
+           background: #2563eb; color: #fff; }
+  #count { color: #94a3b8; margin-left: .6rem; }
+  #facts { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; font-size: .9rem; }
+  #facts > * { background: #1e293b; border-radius: 999px; padding: .3rem .8rem; }
+  #facts .ok { background: #14532d; } #facts .no { background: #7f1d1d; }
+  #facts a { background: #2563eb; color: #fff; text-decoration: none; font-weight: 700; }
+</style></head><body><main>
+<h1>Foundry replay: dinnerplanner <small>real agent replies from runs.jsonl, every tool call inside an OpenShell sandbox</small></h1>
+<div id="facts"><b class="no">🛑 Verdict: FIX</b><span>7 agent turns</span><span>9 min 34 s</span><span>$1.96</span><span>OpenShell: 0 denied, 55 allowed</span><a href="app/index.html">Open the app they built ▶</a></div>
+<div class="card brief"><h3>📝 The brief (typed by a human)</h3><div class="body">Build a Christmas dinner timing planner as a small web page in app/ (index.html + logic.js). I type the time I want to serve dinner, and add dishes: each has a name, how many minutes it cooks, how many minutes it rests after cooking, and whether it needs the oven (with its oven temperature) or the hob. I have ONE oven with 2 shelves, and 4 hob rings. Press a button and it gives me a schedule working backwards from the serving time: a list in time order of what to do when (put turkey in oven at 10:40, take out at 14:10, and so on), so every dish is ready, rested and hot at serving time. Two dishes can share the oven only if their temperatures are within 20 degrees C of each other and there is a free shelf; if dishes clash, move one earlier and let it rest longer under foil (say so in the schedule), and if there is no way to fit everything, give a clear error naming the dishes that clash. Blank names, zero or negative times and a missing serving time give clear errors. Make the page look festive (Christmas colours, no images or external files).</div></div>
+<div class="card" style="border-left-color:#2563eb"><h3>🧭 Maya <span>Lead · OpenClaw agent <code>lead</code> · 27.7s · $0.08</span></h3><div class="body">1. <b>Files and look:</b> The app is just <code>app/index.html</code> and <code>app/logic.js</code>. It uses no images and no outside files (no web fonts, no links to other sites). It uses Christmas colours (red, green, gold or white) and works when you open it straight from the folder. The scheduling code sits in <code>logic.js</code> as functions that can be tested without the page.
+2. <b>Inputs:</b> You can enter a serving time (24-hour, HH:MM) and add any number of dishes. Each dish has a name, cooking minutes, resting minutes, and a choice of <b>Oven</b> (which then needs a temperature in °C) or <b>Hob</b>. Pressing <b>Make schedule</b> builds the plan.
+3. <b>Working backwards:</b> With no clashes, each dish goes in at *serving time − rest − cook* and comes out at *serving time − rest*. For example, if you serve at 15:00 and the turkey cooks 210 min and rests 50 min, it goes in at 10:40 and comes out at 14:10. Every dish finishes resting exactly at serving time.
+4. <b>Schedule list:</b> The output is one list in time order. Each line has an HH:MM time and an action, such as &quot;Put Turkey in oven (180 °C)&quot;, &quot;Put Sprouts on hob&quot;, &quot;Take Turkey out&quot; or &quot;Serve&quot;. When two steps share a time, they stay in the order the dishes were added. All times are whole minutes.
+5. <b>Oven rules:</b> No more than 2 dishes are in the oven at once, one per shelf. Two oven dishes can only overlap if their temperatures differ by <b>20 °C or less</b> (180 and 200 is fine, 180 and 201 is not). If one dish comes out at the same minute another goes in, that does not count as overlapping.
+6. <b>Hob rules:</b> No more than 4 dishes are on the hob at once, and the same &quot;out at the same minute as in&quot; rule applies.
+7. <b>Fixing clashes:</b> If dishes would break rule 5 or 6, the planner moves one dish earlier until it fits. That dish then rests longer, and the schedule says so, for example &quot;Cover Roast Potatoes with foil: rests 35 min longer&quot;. Every dish is still ready at serving time.
+8. <b>When nothing fits:</b> If the plan can&#x27;t fit, the page shows a clear error that names the dishes that clash, and no schedule is shown. &quot;Can&#x27;t fit&quot; means a dish would have to start before 00:00 on serving day. The brief doesn&#x27;t say this, so it&#x27;s my suggestion for Thorn to check. One case this covers: a 25-hour cook can never fit.
+9. <b>Checking input:</b> Each of these shows a clear message that names the problem and the dish, and no schedule is made:
+   - no serving time
+   - no dishes at all
+   - a blank name, including one that is only spaces
+   - cooking time that is blank, zero, negative, not a number or not a whole number
+   - resting time that is negative, not a number or not a whole number
+   - an oven dish with a missing, zero or negative temperature
+   
+   Open question for you: the brief says zero times are errors, but some dishes (like peas) don&#x27;t rest. I&#x27;ve assumed 0 resting minutes is allowed.
+10. <b>Checking the results:</b> For any schedule the planner makes, a test can confirm all of this: every dish is put in and taken out, none goes in before 00:00, the oven never has more than 2 dishes or a temperature gap over 20 °C, the hob never has more than 4, and every dish finishes resting at serving time.</div></div>
+<div class="card" style="border-left-color:#7c3aed"><h3>🛠️ Pip <span>Programmer · OpenClaw agent <code>programmer</code> · 111.5s · $0.38</span></h3><div class="body">I built the Christmas dinner planner in <code>app/</code>. All 9 tests pass when I run <code>node tests/test_logic.js</code>. I haven&#x27;t opened the page in a browser yet because I don&#x27;t have one here, so only the scheduling logic has been run.
+
+<b>What&#x27;s in it</b>
+- <b><code>app/logic.js</code></b>: the scheduling functions on their own, so Node can test them.
+  - <code>planSchedule()</code> works back from the serving time and gives the steps in time order.
+  - <code>validate()</code> checks the input and names each problem and dish.
+  - <code>checkSchedule()</code> is a separate checker for requirement 10. It goes through every minute of the day and checks the shelf, ring and temperature limits and that each dish finishes resting at serving time.
+- <b><code>app/index.html</code></b>: one page in red, green and gold, with no images and no links to outside files (a grep for <code>http</code>, <code>&lt;link</code>, <code>@import</code> and <code>&lt;img</code> found none). You enter a serving time, add or remove dishes (oven dishes need a temperature) and press <b>Make schedule</b>. It loads three sample dishes to start.
+- <b><code>tests/test_logic.js</code></b>: the tests. They&#x27;re outside <code>app/</code> so the app is just the two files.
+
+<b>How clashes are fixed:</b> The oven and the hob are planned separately. Each dish goes in as late as it can. If it clashes, it moves earlier until it fits, and the schedule adds &quot;Cover X with foil: rests N min longer&quot;. With up to 7 dishes on one appliance, it tries every order and keeps the plan with the least extra resting.
+
+<b>Real output</b> (trimmed):
+```
+    10:40  Put Turkey in oven (180 °C)
+    14:10  Take Turkey out
+    14:45  Put Sprouts on hob
+    15:00  Take Sprouts out
+    15:00  Serve
+ok  brief example: turkey in 10:40, out 14:10
+    10:30  Put Turkey in oven (180 °C)
+    14:00  Take Turkey out
+    14:00  Cover Turkey with foil: rests 10 min longer
+    14:00  Put Roast Potatoes in oven (220 °C)
+    14:05  Put Stuffing in oven (200 °C)
+    14:50  Take Stuffing out
+    15:00  Take Roast Potatoes out
+    15:00  Serve
+ok  oven temperature clash moves a dish earlier under foil
+ok  180 and 200 may share, 180 and 201 may not
+ok  three same-temp oven dishes: one moves (2 shelves)
+ok  five hob dishes: one moves (4 rings)
+    ERROR: Ham can&#x27;t fit: it would have to go in before 00:00 (1500 min of cooking and resting before 23:59).
+ok  25-hour cook can never fit
+    ERROR: Can&#x27;t fit everything in the oven (2 shelves, temperatures within 20 °C): Pudding clashes with Turkey and can&#x27;t be moved early enough without starting before 00:00.
+ok  unfixable clash names the dishes
+    ERROR: Please enter a serving time.
+    ERROR: Dish 1: the name is blank.
+    ERROR: Dish 2 (Turkey): cooking time must be more than zero.
+    ...
+    ERROR: Please add at least one dish.
+ok  input errors
+ok  random plans always pass the checker
+9 tests passed
+```
+The last test made 200 random dinners and every schedule passed the checker.
+
+The first time I ran the tests, the &quot;input errors&quot; test failed (<code>10 !== 9</code>). The planner was right: the input has 10 problems and I had written 9 in the test. I fixed the test and the second run is the one above.
+
+<b>Choices Thorn should check:</b>
+- A plan can&#x27;t start before 00:00 on serving day (Maya&#x27;s suggestion in requirement 8).
+- 0 resting minutes is allowed (Maya&#x27;s open question in requirement 9).
+- A blank resting time counts as an error, because it isn&#x27;t a number.
+- When steps share a time, they follow the order the dishes were added, as requirement 4 says. In the second example that puts &quot;Take Turkey out&quot; and &quot;Put Roast Potatoes in&quot; at the same minute, with the turkey first.</div></div>
+<div class="card" style="border-left-color:#0f766e"><h3>🔬 Quill <span>Tester · OpenClaw agent <code>tester</code> · 129.8s · $0.47</span></h3><div class="body">I tested <code>app/</code> against the 10 requirements in <code>REQUIREMENTS.md</code>. Running <code>node --test tests/</code> gives <b>42 tests: 41 pass, 1 fail</b>.
+
+From the output:
+```
+# tests 42
+# pass 41
+# fail 1
+```
+
+The tests are in <code>tests/planner.test.js</code>. They use their own checker that works only from the schedule a user would see. They don&#x27;t rely on the app&#x27;s own <code>checkSchedule</code>. Requirement 8 is also checked against a brute-force search that finds every possible plan for small random cases.
+
+| Req | Tests | Result |
+|---|---|---|
+| 1 Files and look | only 2 files; no images, web fonts, links or <code>url(</code>; only local <code>logic.js</code> script; red, green and gold or white colours present; no page code in <code>logic.js</code> | ✅ 4/4 |
+| 2 Inputs | page has the serving time box, add-dish button, dish fields, Oven/Hob choice and Make schedule; 12 dishes schedule correctly | ✅ 2/2 |
+| 3 Working backwards | turkey example gives 10:40 and 14:10 exactly; dishes with no clash finish resting at serving time with no foil step | ✅ 2/2 |
+| 4 Schedule list | time order, HH:MM times, exact wording; dishes sharing a time stay in the order they were added, both ways round | ✅ 3/3 |
+| 5 Oven rules | 180 °C with 200 °C allowed; 180 °C with 201 °C moved; 3 dishes at the same temperature means one is moved; out and in at the same minute is not a clash; a 1-minute overlap is | ✅ 5/5 |
+| 6 Hob rules | 4 dishes fit, the 5th is moved; same-minute rule; hob and oven are counted separately | ✅ 3/3 |
+| 7 Fixing clashes | default page example gets a &quot;Cover … with foil: rests N min longer&quot; step, and everything is still ready; foil step comes straight after that dish&#x27;s &quot;Take out&quot; | ✅ 2/2 |
+| 8 Nothing fits | a 25-hour cook fails, names the dish and shows no schedule; start before 00:00 rejected; start at exactly 00:00 allowed; error names both clashing dishes; brute-force search agrees with the app in 150 oven and 40 hob random cases; more than 7 oven dishes still fit | ✅ 8/8 |
+| 9 Checking input | serving time missing, only spaces or invalid; no dishes; blank or spaces-only name; every listed bad cooking, resting and temperature value, each naming the dish and the problem; 0 resting minutes allowed; hob dish needs no temperature; error points to the right dish | ⚠️ 11/12 |
+| 10 Checking results | 300 random schedules pass my checker, and the app&#x27;s own checker agrees | ✅ 1/1 |
+
+<b>The one failure (requirement 9):</b> typing <code>Infinity</code> as the cooking time isn&#x27;t caught by the input checks. The app instead says &quot;Turkey can&#x27;t fit… (Infinity min of cooking and resting…)&quot;. Resting time <code>Infinity</code> does the same. An oven temperature of <code>Infinity</code> is accepted, and the schedule shows &quot;Put Turkey in oven (Infinity °C)&quot;. Two dishes at <code>Infinity °C</code> are even allowed in the oven together. This is unlikely in real use, but it breaks the rule that bad input gets a clear message naming the problem.
+
+<b>What I didn&#x27;t test, and open points:</b>
+- <b>Clicking through the page in a browser:</b> no test does this. The parts of requirements 1 and 2 about how the page behaves (&quot;works when opened straight from the folder&quot;, Make schedule showing the list or the error, the dish fields themselves) are only checked by reading <code>index.html</code>.
+- <b>Blank resting time:</b> the app rejects it with &quot;resting time is blank&quot;. Requirement 9 doesn&#x27;t say whether that should be an error.
+- <b>Other number formats:</b> <code>1e2</code> is accepted as 100 minutes, which is probably harmless.
+- <b>Assumptions to confirm:</b> the 00:00 cut-off (requirement 8) and allowing 0 resting minutes (requirement 9) are still assumptions, as the requirements note. The tests check the app does what was assumed, not that the assumptions are right.</div></div>
+<div class="card" style="border-left-color:#b45309"><h3>🗡️ Thorn <span>Critic · OpenClaw agent <code>critic</code> · 81.3s · $0.30</span></h3><div class="body"><b>Findings</b>
+
+1. <b>major</b> — <code>app/logic.js:23-27</code> and <code>:57-61</code>. <code>Number()</code> accepts <code>&quot;Infinity&quot;</code>, so <code>readWhole</code> and the temperature check let it through. Two dishes at <code>Infinity</code> °C are allowed to overlap because <code>Infinity - Infinity</code> is <code>NaN</code>, and <code>NaN &gt; 20</code> is false (<code>:78</code>). The same path also accepts <code>&quot;1e2&quot;</code> and <code>&quot;0x10&quot;</code>. This breaks requirement 9. Fix: before converting, require the text to match <code>/^-?\d+(\.\d+)?$/</code> for minutes and <code>Number.isFinite(t)</code> for temperature. Otherwise report &quot;is not a number&quot;.
+
+2. <b>major</b> — <code>app/logic.js:130-134</code>. With more than 7 dishes on one appliance, only 3 orders are tried, and all 3 can be the same order. Each dish is then placed as late as possible, which can wrongly report &quot;can&#x27;t fit&quot;. I traced this case by hand: serve 05:00, 8 oven dishes at 180 °C, rest 0, cook times 120, 120, 80, 80, 80, 60, 30, 30, entered in that order. All 3 orders come out the same, and the last 30-min dish has no room. A valid plan exists:
+   - Shelf 1: 120 + 120 + 60
+   - Shelf 2: 80 + 80 + 80 + 30 + 30
+
+   Both shelves fill 00:00–05:00 exactly. This breaks requirement 8, where &quot;can&#x27;t fit&quot; means a dish would have to start before 00:00. The hob hits this sooner, because 8 or more hob dishes is a normal Christmas dinner. Fix: replace the 3 fixed orders with a full search that stops as soon as it finds a plan (backtracking with pruning). At minimum, try more orders and add the case above as a test.
+
+3. <b>minor</b> — <code>tests/planner.test.js</code>, the two &quot;R8: &gt;7 oven dishes&quot; tests. Both are easy cases that any order solves, so they don&#x27;t test the shortcut in finding 2. Quill&#x27;s &quot;more than 7 oven dishes still fit&quot; claims more than these tests show. Fix: add the case from finding 2, plus a brute-force comparison with 8 or more dishes.
+
+4. <b>minor</b> — <code>app/logic.js:204</code>. <code>checkSchedule</code> matches dishes by name and takes the first match. If two dishes share a name, the second is never checked. The schedule is also unclear to the user (&quot;Put Turkey in oven&quot; twice). The test file&#x27;s own checker has the same blind spot. Fix: match by dish number, and either reject duplicate names or number them in the step text.
+
+5. <b>minor</b> — <code>app/logic.js:152-154</code>. The &quot;clashes with&quot; list includes every dish already placed that starts before the failing dish&#x27;s ideal take-out time. That can name dishes that never got in its way. It also uses only the first failed order, not the closest attempt. Fix: name only dishes that overlap the failing dish&#x27;s possible time windows.
+
+6. <b>minor</b> — <code>tests/planner.test.js</code> has no test that runs the page itself (DOM). The parts of requirements 1 and 2 about page behaviour are only checked by searching the HTML for text. Fix: add one DOM test (for example with jsdom) that clicks Make schedule and checks that the list or the error shows.
+
+Quill&#x27;s report is accurate on the Infinity failure. I found finding 2 by reading the code and working the case through by hand. I didn&#x27;t run anything. The 00:00 cut-off and allowing 0 resting minutes are still your call.
+
+VERDICT: FIX</div></div>
+<div class="card gate halt">🛑 HALT — Critic verdict: FIX. Nothing ships. Work goes back to the Programmer.</div>
+<div class="card" style="border-left-color:#7c3aed"><h3>🛠️ Pip <span>Programmer · OpenClaw agent <code>programmer</code> · 123.6s · $0.33</span></h3><div class="body">I&#x27;ve fixed both major findings in <code>app/logic.js</code> and run the checks for them, but the last two checks are still running.
+
+<b>1. Number inputs:</b> minutes and temperatures must now be plain decimal numbers, and temperatures must also be finite. Anything else gets &quot;is not a number&quot;. Real output:
+```
+&quot;Infinity&quot; -&gt; false [&quot;Dish 1 (A): cooking time is not a number.&quot;, ... ,&quot;Dish 2 (B): oven temperature is not a number.&quot;]
+&quot;1e2&quot;      -&gt; false  (same four errors)
+&quot;0x10&quot;     -&gt; false  (same)
+&quot; -Infinity&quot;, &quot;NaN&quot; -&gt; false  (same)
+```
+
+<b>2. More than 7 dishes on one appliance:</b> the 3 fixed orders are gone. With more than 7 dishes, the planner now runs a full search: if one order fails, it backs up and tries the next. Any valid plan can be rebuilt by placing dishes one at a time, each as late as possible, so trying every order can&#x27;t miss a plan. Two shortcuts keep it fast:
+- it stops a branch as soon as any unplaced dish has no slot left;
+- it tries identical dishes only once at each step.
+
+If the search hits 200,000 steps, it says &quot;Too many … dishes to check every arrangement&quot; rather than wrongly saying the dinner can&#x27;t fit. Up to 7 dishes still works as before: it tries every order and picks the one with the least extra resting.
+
+Thorn&#x27;s case (serve 05:00, 8 oven dishes at 180 °C), real output:
+```
+Thorn case ok: true checker problems: []
+  Dish 1 03:00-05:00   Dish 2 01:00-03:00   Dish 6 00:00-01:00    (shelf of 120+120+60)
+  Dish 3 03:40-05:00   Dish 4 02:20-03:40   Dish 5 01:00-02:20
+  Dish 7 00:30-01:00   Dish 8 00:00-00:30                        (shelf of 80+80+80+30+30)
+Same case +1 min ok: false  Can&#x27;t fit everything in the oven ...
+```
+Both shelves fill 00:00–05:00 exactly. Making the first dish one minute longer correctly gives &quot;can&#x27;t fit&quot;.
+
+<b>Still running:</b>
+- A comparison on 30 random 8-dish dinners: the new search against trying all 40,320 orders.
+- The original 9 tests. They depend on the logic I changed, so they need to pass again.
+
+My first comparison run included 9-dish dinners and was too slow, so I stopped it before it gave any results and restarted with 8 dishes. I&#x27;ll send the numbers when it finishes and won&#x27;t claim they pass before then.
+
+I left the minor findings (3–6) alone because you asked for blockers and majors only. Two notes for later:
+- The comparison script is a scratch file (<code>/tmp/check_fix.js</code>) and isn&#x27;t in the test suite. Thorn&#x27;s case isn&#x27;t a saved test yet either.
+- Thorn refers to <code>tests/planner.test.js</code>, but that file doesn&#x27;t exist here. My tests are in <code>tests/test_logic.js</code>.</div></div>
+<div class="card" style="border-left-color:#0f766e"><h3>🔬 Quill <span>Tester · OpenClaw agent <code>tester</code> · 64.7s · $0.23</span></h3><div class="body">I reran the tests against the changed app: <b>52 tests, 52 pass, 0 fail.</b>
+
+From <code>node --test tests/</code>:
+```
+# tests 52
+# pass 52
+# fail 0
+```
+
+<b>Original 42 tests (<code>tests/planner.test.js</code>):</b> all 42 pass. The one that failed last time now passes: typing <code>Infinity</code> as the cooking time is rejected as an input error that names the cooking time.
+
+<b>10 new tests (<code>tests/planner_fix.test.js</code>)</b> cover the two things that changed: stricter number checks, and a new full search used when an appliance has more than 7 dishes.
+- <b>Requirement 9, number checks:</b> <code>Infinity</code>, <code>-Infinity</code>, <code>1e2</code>, <code>0x10</code>, <code>NaN</code> and <code>0b1</code> are now rejected for cooking time, resting time and oven temperature, and the message names the dish. Normal input still works: values with spaces around them, and a decimal temperature like <code>180.5</code>. A cooking time of <code>-0</code> is still rejected.
+- <b>Requirement 8, more than 7 dishes:</b> for 60 random cases with 8 oven dishes and 30 with 9 hob dishes, the app found a plan exactly when the brute-force search said one existed. When 8 dishes can&#x27;t fit, the error names the dishes and no schedule is shown.
+- <b>Requirements 2 and 10, big dinners:</b> 25 random dinners with 8–14 dishes in the oven and 8–14 on the hob all gave valid plans. The slowest took 1 ms.
+- <b>Requirement 7:</b> with 8 oven dishes, every dish that gets moved has its own &quot;Cover … with foil&quot; step.
+
+The mapping of requirements to tests is the same as last time, plus these new tests. Every requirement 1–10 has at least one test.
+
+<b>Still not tested:</b>
+- <b>Clicking through the page in a browser:</b> the parts of requirements 1 and 2 about how the page behaves are still only checked by reading <code>index.html</code>.
+- <b>The new &quot;Too many … dishes&quot; error:</b> the app gives up after a set amount of searching and shows this error. My tests never caused it, even with 14 dishes per appliance. It&#x27;s also an error that doesn&#x27;t name any dishes, which doesn&#x27;t strictly match requirement 8. Thorn may want to decide whether that&#x27;s acceptable.
+- <b>Open questions from last time:</b> blank resting time is still an error that the requirements don&#x27;t mention. The 00:00 cut-off and allowing 0 resting minutes are still assumptions that need confirming.</div></div>
+<div class="card" style="border-left-color:#b45309"><h3>🗡️ Thorn <span>Critic · OpenClaw agent <code>critic</code> · 35.5s · $0.18</span></h3><div class="body"><b>Findings</b>
+
+1. <b>major</b> — <code>app/logic.js:174-177</code>. If the first order (<code>plain</code>) works but some dishes need foil, the code still starts the full search. If that search then reaches <code>SEARCH_LIMIT</code>, the app shows &quot;Too many … dishes&quot; even though it already has a valid plan. A valid plan gets rejected. Fix: at <code>:177</code>, return <code>plain</code> when <code>!plain.failed</code>, and give the error only when there is no plan at all.
+
+2. <b>minor</b> — <code>app/logic.js:217</code>. The &quot;Too many&quot; error means the app stopped searching, not that the dinner can&#x27;t fit. It names no dishes. Requirement 8 only allows an error when the plan truly can&#x27;t fit, and that error must name the clashing dishes. Separately, the limit of 200,000 steps (<code>:130</code>) has no time cap. At 14 dishes, each step checks every remaining dish against every placed one, so the page could freeze for seconds before the error shows. Fix: either prove the limit can&#x27;t be reached for realistic input, or add a time cap and change the message to say the search stopped early, naming the appliance and the dishes it covered.
+
+3. <b>minor</b> — <code>tests/planner_fix.test.js:128-143</code>. The &quot;big dinners&quot; test uses a 17:00 serving time with plenty of room, so most cases don&#x27;t need the full search. That&#x27;s why the &quot;Too many&quot; error was never triggered. No test covers that path, or finding 1. Fix: add tight, impossible cases with 10–14 dishes that all have different cooking times, so no two are identical and the search can&#x27;t skip any. Check either the error or the time taken.
+
+4. <b>minor</b> — <code>app/logic.js:176-178</code>. For more than 7 dishes, the search returns the first plan it finds, not the one with the least foil time. It can even return more foil time than <code>plain</code> had. The requirements don&#x27;t ask for the least foil time, but up to 7 dishes the app does pick it, so behaviour changes at 8. Fix: when both exist, return whichever of <code>plain</code> and <code>found</code> has less foil time.
+
+5. <b>minor</b> — <code>app/logic.js:179</code>. This line can never run: if <code>plain</code> worked, the full search would also have found a plan. Fix: delete it.
+
+<b>Still open from last round:</b>
+- <b>minor</b> — <code>app/logic.js:252</code>. <code>checkSchedule</code> still matches dishes by name, so two dishes with the same name are not both checked.
+- <b>minor</b> — <code>app/logic.js:200-202</code>. The clash message still names every dish already placed, not just the ones that clash.
+- <b>minor</b> — there is still no test that runs the page itself.
+
+<b>Checked and fine:</b>
+- The <code>Infinity</code>/<code>1e2</code>/<code>0x10</code> fix at <code>:20</code>, <code>:26</code> and <code>:62</code> is correct.
+- The full search at <code>:131-157</code> is sound. Cutting a branch when a remaining dish has no slot is safe, because placing more dishes never frees space. Trying identical dishes once is safe too. My 120/120/80/80/80/60/30/30 case from last round now goes through the full search, which finds the valid plan.
+- Quill&#x27;s summary matches the code.
+
+I only read the code this round; I didn&#x27;t run anything.
+
+VERDICT: FIX</div></div>
+<div class="card gate halt">🛑 HALT — Critic verdict: FIX. Nothing ships. Work goes back to the Programmer.</div>
+</main>
+<div id="bar"><button id="next">Next ▶</button><button id="play">Auto-play</button><button id="all">Show all</button>
+<span id="count"></span></div>
+<script>
+  var cards = document.querySelectorAll(".card"), shown = 0, timer = null;
+  function next() {
+    if (shown >= cards.length) { stop(); return; }
+    cards[shown].classList.add("show");
+    cards[shown].scrollIntoView({ behavior: "smooth", block: "start" });
+    shown++;
+    document.getElementById("count").textContent = shown + " / " + cards.length;
+  }
+  function stop() { clearInterval(timer); timer = null; document.getElementById("play").textContent = "Auto-play"; }
+  function play() {
+    if (timer) { stop(); return; }
+    document.getElementById("play").textContent = "Pause";
+    next(); timer = setInterval(next, 6000);
+  }
+  document.getElementById("next").onclick = next;
+  document.getElementById("play").onclick = play;
+  document.getElementById("all").onclick = function () { while (shown < cards.length) next(); window.scrollTo(0, 0); };
+  document.addEventListener("keydown", function (e) {
+    if (e.key === " " || e.key === "ArrowRight") { e.preventDefault(); next(); }
+    if (e.key === "p" || e.key === "P") play();
+  });
+  next();
+</script></body></html>

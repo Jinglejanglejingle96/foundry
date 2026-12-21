@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Dinner Planner</title>
+<style>
+  body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: #0f4d2a;
+         color: #fffaf0; background-image: radial-gradient(#ffffff22 1px, transparent 1px);
+         background-size: 22px 22px; }
+  main { max-width: 760px; margin: 2rem auto; background: #fffaf0; color: #222; border-radius: 12px;
+         border: 6px solid #b3121f; box-shadow: 0 0 0 4px #d4af37; padding: 1.5rem 2rem; }
+  h1 { color: #b3121f; text-align: center; margin-top: 0; }
+  h1 span { color: #1d6b3a; }
+  label { font-weight: bold; }
+  input, select { font: inherit; padding: .3rem; border: 2px solid #1d6b3a; border-radius: 6px; }
+  .dish { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto; gap: .4rem;
+          align-items: end; margin: .5rem 0; padding: .5rem; background: #eef6ef; border-radius: 8px; }
+  .dish label { font-size: .8rem; display: flex; flex-direction: column; }
+  .dish input, .dish select { width: 100%; box-sizing: border-box; }
+  button { font: inherit; cursor: pointer; border: none; border-radius: 6px; padding: .5rem 1rem;
+           background: #1d6b3a; color: #fff; }
+  button.main { background: #b3121f; font-size: 1.15rem; border: 2px solid #d4af37; }
+  button.remove { background: #888; padding: .4rem .6rem; }
+  .row { margin: 1rem 0; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+  #errors { color: #b3121f; background: #fde8e8; border-left: 5px solid #b3121f; padding: .5rem 1rem; }
+  #schedule { list-style: none; padding: 0; }
+  #schedule li { padding: .4rem .6rem; border-bottom: 1px dashed #d4af37; }
+  #schedule li b { color: #b3121f; display: inline-block; width: 4rem; }
+  #schedule li.foil { color: #555; font-style: italic; }
+  #schedule li.serve { font-weight: bold; color: #1d6b3a; font-size: 1.1rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>&#10052; Christmas <span>Dinner</span> Planner &#10052;</h1>
+  <div class="row">
+    <label for="serve">Serving time (24-hour)</label>
+    <input id="serve" placeholder="HH:MM" value="15:00" size="6">
+  </div>
+  <div id="dishes"></div>
+  <div class="row">
+    <button type="button" id="add">+ Add dish</button>
+    <button type="button" class="main" id="make">Make schedule</button>
+  </div>
+  <div id="errors" hidden></div>
+  <ol id="schedule" hidden></ol>
+</main>
+<script src="logic.js"></script>
+<script>
+  var list = document.getElementById("dishes");
+  function field(label, el) { var l = document.createElement("label"); l.textContent = label; l.appendChild(el); return l; }
+  function input(cls, value, ph) { var i = document.createElement("input"); i.className = cls; i.value = value || ""; if (ph) i.placeholder = ph; return i; }
+  function addDish(d) {
+    d = d || {};
+    var row = document.createElement("div"); row.className = "dish";
+    var place = document.createElement("select"); place.className = "place";
+    ["oven", "hob"].forEach(function (p) { var o = document.createElement("option"); o.value = p; o.textContent = p === "oven" ? "Oven" : "Hob"; place.appendChild(o); });
+    place.value = d.place || "oven";
+    var temp = input("temp", d.temp, "°C");
+    function sync() { temp.disabled = place.value !== "oven"; }
+    place.onchange = sync; sync();
+    var rm = document.createElement("button"); rm.type = "button"; rm.className = "remove"; rm.textContent = "✕";
+    rm.title = "Remove dish"; rm.onclick = function () { row.remove(); };
+    [field("Dish", input("name", d.name, "e.g. Turkey")), field("Cook (min)", input("cook", d.cook)),
+     field("Rest (min)", input("rest", d.rest === undefined ? "0" : d.rest)), field("Where", place),
+     field("Temp (°C)", temp), rm].forEach(function (x) { row.appendChild(x); });
+    list.appendChild(row);
+  }
+  document.getElementById("add").onclick = function () { addDish(); };
+  document.getElementById("make").onclick = function () {
+    var dishes = Array.prototype.map.call(list.querySelectorAll(".dish"), function (r) {
+      var q = function (c) { return r.querySelector("." + c).value; };
+      return { name: q("name"), cook: q("cook"), rest: q("rest"), place: q("place"), temp: q("temp") };
+    });
+    var result = planSchedule({ serveTime: document.getElementById("serve").value, dishes: dishes });
+    var err = document.getElementById("errors"), out = document.getElementById("schedule");
+    err.innerHTML = ""; out.innerHTML = "";
+    if (!result.ok) {
+      result.errors.forEach(function (e) { var p = document.createElement("div"); p.textContent = e; err.appendChild(p); });
+      err.hidden = false; out.hidden = true; return;
+    }
+    result.steps.forEach(function (s) {
+      var li = document.createElement("li"), b = document.createElement("b");
+      b.textContent = s.time; li.appendChild(b); li.appendChild(document.createTextNode(s.text));
+      if (s.text.indexOf("Cover ") === 0) li.className = "foil";
+      if (s.text === "Serve") li.className = "serve";
+      out.appendChild(li);
+    });
+    err.hidden = true; out.hidden = false;
+  };
+  addDish({ name: "Turkey", cook: 210, rest: 50, place: "oven", temp: 180 });
+  addDish({ name: "Roast Potatoes", cook: 60, rest: 0, place: "oven", temp: 220 });
+  addDish({ name: "Sprouts", cook: 15, rest: 0, place: "hob" });
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Santa Drawer</title>
+<style>
+  body {
+    margin: 0; min-height: 100vh; font-family: Georgia, "Times New Roman", serif;
+    background: repeating-linear-gradient(45deg, #0f5132 0 30px, #146c43 30px 60px);
+    color: #fff; display: flex; justify-content: center; align-items: flex-start;
+  }
+  main {
+    background: #fffdf5; color: #222; margin: 2rem 1rem; padding: 1.5rem 2rem;
+    max-width: 560px; width: 100%; border-radius: 14px;
+    border: 6px solid #b3001b; box-shadow: 0 0 0 4px #d4af37, 0 10px 30px rgba(0,0,0,.4);
+  }
+  h1 { color: #b3001b; text-align: center; margin: 0 0 .25rem; }
+  h1::before, h1::after { content: " \2744 "; color: #d4af37; }
+  p.sub { text-align: center; color: #146c43; margin-top: 0; }
+  label { display: block; font-weight: bold; color: #146c43; margin: 1rem 0 .3rem; }
+  textarea {
+    width: 100%; box-sizing: border-box; min-height: 7rem; padding: .5rem;
+    font: 1rem/1.4 monospace; border: 2px solid #146c43; border-radius: 8px;
+  }
+  .hint { font-size: .85rem; color: #555; margin: .25rem 0 0; }
+  button {
+    display: block; margin: 1.25rem auto 0; padding: .7rem 2.5rem; font-size: 1.2rem;
+    background: #b3001b; color: #fff; border: 3px solid #d4af37; border-radius: 30px; cursor: pointer;
+  }
+  button:hover { background: #d0021b; }
+  #result { margin-top: 1.25rem; }
+  .pairs { list-style: none; padding: 0; margin: 0; border: 2px solid #146c43; border-radius: 8px; }
+  .pairs li { padding: .5rem .8rem; font-size: 1.1rem; }
+  .pairs li:nth-child(odd) { background: #e8f5ec; }
+  .pairs .arrow { color: #b3001b; font-weight: bold; }
+  .error {
+    background: #fff0f0; color: #8a0012; border: 2px dashed #b3001b; border-left: 10px solid #b3001b;
+    padding: .7rem 1rem; border-radius: 8px; font-weight: bold;
+  }
+  .error::before { content: "\26A0  "; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Secret Santa</h1>
+  <p class="sub">Draw names with rules &mdash; fair and random every time.</p>
+
+  <label for="names">People (one name per line)</label>
+  <textarea id="names">Anna
+Ben
+Chloe
+David
+Emma</textarea>
+
+  <label for="rules">Rules (one per line)</label>
+  <textarea id="rules">Anna and Ben
+Chloe -> David</textarea>
+  <p class="hint"><code>A and B</code> = A and B never draw each other.
+    <code>X -&gt; Y</code> = X must not give to Y (e.g. last year).</p>
+
+  <button id="draw" type="button">&#127873; Draw</button>
+  <div id="result" aria-live="polite"></div>
+</main>
+<script src="logic.js"></script>
+<script>
+  document.getElementById("draw").addEventListener("click", function () {
+    var out = document.getElementById("result");
+    out.textContent = "";
+    var res = secretSanta(document.getElementById("names").value, document.getElementById("rules").value);
+    if (res.error) {
+      var div = document.createElement("div");
+      div.className = "error";
+      div.textContent = res.error;
+      out.appendChild(div);
+      return;
+    }
+    var ul = document.createElement("ul");
+    ul.className = "pairs";
+    res.pairs.forEach(function (p) {
+      var li = document.createElement("li");
+      li.appendChild(document.createTextNode(p[0] + " "));
+      var a = document.createElement("span");
+      a.className = "arrow";
+      a.textContent = "\u2192";
+      li.appendChild(a);
+      li.appendChild(document.createTextNode(" " + p[1]));
+      ul.appendChild(li);
+    });
+    out.appendChild(ul);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foundry replay: giftoptimiser</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 1rem 1rem 6rem; }
+  main { max-width: 52rem; margin: 0 auto; }
+  h1 { font-size: 1.3rem; } h1 small { color: #94a3b8; font-weight: 400; }
+  .card { display: none; background: #1e293b; border-left: 6px solid #64748b; border-radius: 8px;
+          padding: .8rem 1rem; margin: 1rem 0; }
+  .card.show { display: block; animation: in .35s ease; }
+  @keyframes in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; } }
+  .card h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
+  .card h3 span { color: #94a3b8; font-weight: 400; font-size: .8rem; margin-left: .4rem; }
+  .body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; font-size: .93rem; }
+  code { background: #0f172a; padding: .05rem .3rem; border-radius: 4px; font-size: .88em; }
+  .gate { font-weight: 700; font-size: 1.1rem; text-align: center; border-left-width: 0; }
+  .halt { background: #7f1d1d; border: 2px solid #ef4444; }
+  .ship { background: #14532d; border: 2px solid #22c55e; }
+  #bar { position: fixed; bottom: 0; left: 0; right: 0; background: #020617; padding: .7rem; text-align: center; }
+  button { font-size: 1rem; padding: .5rem 1.2rem; margin: 0 .3rem; border-radius: 6px; border: 0; cursor: pointer;
+           background: #2563eb; color: #fff; }
+  #count { color: #94a3b8; margin-left: .6rem; }
+  #facts { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; font-size: .9rem; }
+  #facts > * { background: #1e293b; border-radius: 999px; padding: .3rem .8rem; }
+  #facts .ok { background: #14532d; } #facts .no { background: #7f1d1d; }
+  #facts a { background: #2563eb; color: #fff; text-decoration: none; font-weight: 700; }
+</style></head><body><main>
+<h1>Foundry replay: giftoptimiser <small>real agent replies from runs.jsonl, every tool call inside an OpenShell sandbox</small></h1>
+<div id="facts"><b class="ok">✅ Verdict: SHIP</b><span>7 agent turns</span><span>4 min 56 s</span><span>$1.01</span><span>OpenShell: 0 denied, 57 allowed</span><a href="app/index.html">Open the app they built ▶</a></div>
+<div class="card brief"><h3>📝 The brief (typed by a human)</h3><div class="body">Build a Christmas gift budget optimiser as a small web page in app/ (index.html + logic.js). I set a total budget in pounds. Then I add gift ideas, one per line, each as &quot;Person: gift name, price, joy&quot; where price is in pounds and joy is a score from 1 to 10 of how much that person would love it. One person can have several candidate gift ideas. Press a button and it picks AT MOST one gift per person so the total price stays within budget and the total joy is as high as possible. Show the chosen gifts, the joy total and the money spent and left. If nothing fits the budget, say so clearly. Blank lines ignored; a malformed line, a price or joy that is not a positive number, and a budget that is zero or negative give clear errors. Make the page look festive (Christmas colours, no images or external files).</div></div>
+<div class="card" style="border-left-color:#2563eb"><h3>🧭 Noor <span>Lead · OpenClaw agent <code>lead</code> · 19.0s · $0.05</span></h3><div class="body">1. <b>Files:</b> The app is a single web page in <code>app/</code>, made of <code>index.html</code> and <code>logic.js</code>. It loads no images and no external files (no CDNs, fonts or stylesheets from the web), and it works when you open it offline.
+2. <b>Budget input:</b> You can type a total budget in pounds, either a whole number or up to 2 decimal places (e.g. <code>50</code> or <code>49.99</code>). A budget that is empty, not a number, zero or negative shows a clear error, and no gifts are picked.
+3. <b>Gift input format:</b> Gift ideas go in a text box, one per line, as <code>Person: gift name, price, joy</code>. Spaces around each part are trimmed. The price and joy are the last two comma-separated values, so a gift name that contains a comma (e.g. <code>Mum: Socks, red, 5, 7</code>) still reads correctly.
+4. <b>Blank lines:</b> Blank lines and lines with only spaces are ignored and never cause an error.
+5. <b>Malformed lines:</b> A line with a missing <code>:</code>, an empty person, an empty gift name, or fewer than three comma-separated parts shows a clear error. The error gives the line number and the line&#x27;s text, and no gifts are picked.
+6. <b>Price and joy checks:</b> A price that is not a positive number (e.g. <code>0</code>, <code>-5</code> or <code>abc</code>), or that has more than 2 decimal places, shows a clear error with the line number. The same goes for a joy score that is not a whole number from 1 to 10 (e.g. <code>0</code>, <code>11</code>, <code>7.5</code> or <code>abc</code>).
+7. <b>Picking rule:</b> When you press the button, it picks at most one gift per person. The total price stays at or below the budget, and the total joy is as high as possible. A test with known inputs must always get the best possible answer, not just a &quot;good enough&quot; one. The same person name with different capital letters (e.g. <code>mum</code> and <code>Mum</code>) counts as one person.
+8. <b>Exact money maths:</b> Money is worked out in pence, so there are no rounding errors. For example, gifts costing £0.10 + £0.20 against a £0.30 budget must fit exactly. A gift priced exactly at the remaining budget is allowed.
+9. <b>Results shown:</b> The page shows each chosen gift (person, gift name, price), the total joy, the money spent and the money left. Amounts are shown in pounds with 2 decimal places (e.g. <code>£12.50</code>). If no gift fits within the budget, or no gift ideas were entered, the page clearly says so instead of showing an empty result.
+10. <b>Festive look:</b> The page uses Christmas colours (e.g. red, green, gold and white), with the styling written inside the page itself. The text stays easy to read, and the button and error messages stand out clearly.</div></div>
+<div class="card" style="border-left-color:#7c3aed"><h3>🛠️ Bix <span>Programmer · OpenClaw agent <code>programmer</code> · 68.9s · $0.21</span></h3><div class="body">I built the Christmas gift budget optimiser in <code>app/</code>. I ran the logic once with Node and every check passed, including a comparison against a slow try-every-option search on 2,000 random cases. I haven&#x27;t opened <code>index.html</code> in a browser, so the page layout and button are untested.
+
+<b>Files</b>
+- <b><code>app/logic.js</code></b>: the rules as plain functions, exported for Node.
+  - <b>Money:</b> amounts are turned into whole pence with a strict pattern (up to 2 decimal places), so there are no rounding errors.
+  - <b>Lines:</b> each line is split at the first <code>:</code>. The price and joy are the last two comma-separated values, so <code>Mum: Socks, red, 5, 7</code> reads correctly. Errors give the line number and the line&#x27;s text.
+  - <b>Picking:</b> at most one gift per person, and <code>mum</code> and <code>Mum</code> count as the same person. It always finds the best answer. It works through every possible joy total (at most 10 per person) and keeps the cheapest way to reach each, so the search stays small however big the budget is. If two choices tie on joy, it spends less.
+- <b><code>app/index.html</code></b>: one page with its styling inside it, loading only <code>logic.js</code>. It uses red, green, gold and cream, with a red button, red-bordered error boxes and gold-bordered notices. It shows each chosen gift (person, gift, price), the total joy, the money spent and the money left, all as <code>£x.xx</code>.
+
+<b>Real output from <code>node</code>:</b>
+```
+Example =&gt; Mum: Socks, red £5.00 | Dad: Book £12.50 | Gran: Scarf £12.50 || joy 24, spent £30.00, left £0.00
+Pence exact =&gt; A: x £0.10 | B: y £0.20 || joy 2, spent £0.30, left £0.00
+Budget 0 =&gt; ERROR: Budget must be more than £0.00.
+Budget empty =&gt; ERROR: Please enter a budget.
+Budget 3dp =&gt; ERROR: Budget &quot;1.999&quot; is not a valid amount. Use pounds, e.g. 50 or 49.99.
+No colon =&gt; ERROR: Line 2 (&quot;B y, 1, 1&quot;): missing &quot;:&quot;. Use Person: gift name, price, joy.
+Empty person =&gt; ERROR: Line 1 (&quot;: x, 1, 1&quot;): the person is empty.
+Too few parts =&gt; ERROR: Line 1 (&quot;A: x, 1&quot;): needs gift name, price and joy separated by commas.
+Price -5 =&gt; ERROR: Line 1 (&quot;A: x, -5, 1&quot;): price &quot;-5&quot; must be a positive amount with at most 2 decimal places.
+Price 3dp =&gt; ERROR: Line 1 (&quot;A: x, 1.005, 1&quot;): price &quot;1.005&quot; must be a positive amount with at most 2 decimal places.
+Joy 7.5 =&gt; ERROR: Line 1 (&quot;A: x, 1, 7.5&quot;): joy &quot;7.5&quot; must be a whole number from 1 to 10.
+Joy 11 =&gt; ERROR: Line 1 (&quot;A: x, 1, 11&quot;): joy &quot;11&quot; must be a whole number from 1 to 10.
+Nothing fits =&gt; NOTICE: No gift fits within your budget of £2.00.
+No gifts =&gt; NOTICE: No gift ideas entered yet. Add one per line: Person: gift name, price, joy.
+Brute-force check: 2000 random cases, mismatches = 0
+```
+
+In the first example, <code>mum: Perfume, 25, 10</code> counted as the same person as <code>Mum</code>. The optimiser rightly chose Socks (£5, joy 7) over Perfume (£25, joy 10), because the cheaper gift leaves room for Dad and Gran: total joy 24 instead of 10. The blank line and the spaces-only line were skipped. The test script was temporary and has been deleted, so <code>app/</code> holds only the two files.</div></div>
+<div class="card" style="border-left-color:#0f766e"><h3>🔬 Wren <span>Tester · OpenClaw agent <code>tester</code> · 94.2s · $0.31</span></h3><div class="body">I wrote 72 tests in <code>tests/app.test.js</code> (with <code>tests/helpers.js</code>) and ran <code>node --test tests/</code>. <b>70 pass and 2 fail.</b> The two failures are real problems in the app, not mistakes in the tests.
+
+Output from the run (Node v18.19.1):
+```
+# tests 72
+# pass 70
+# fail 2
+```
+
+<b>The 2 failures</b>
+1. <b>Test 30 (R5), empty gift name:</b> the line <code>Mum: , , 5, 7</code> should be rejected but isn&#x27;t. The app reads the gift name as <code>&quot;,&quot;</code>, accepts the line and picks the gift. The empty-name check only runs after the empty parts are joined back together with their commas, so a name made only of commas and spaces gets through.
+2. <b>Test 71 (R10), easy-to-read text:</b> the gold word &quot;Budget&quot; in the heading (<code>#d4a017</code> on cream <code>#fffaf0</code>) has a contrast of <b>2.28:1</b>. That is below 3:1, the usual minimum for large text. The body text, button, error box, labels and table header all meet the stricter 4.5:1 standard.
+
+<b>Requirement-to-test map</b> (all in <code>tests/app.test.js</code>)
+| Req | What the tests check | Result |
+|---|---|---|
+| 1 Files | <code>app/</code> holds exactly <code>index.html</code> and <code>logic.js</code>; no <code>http(s)</code> URLs, images, links, <code>@import</code>, <code>url()</code> or <code>@font-face</code>; the only script source is <code>logic.js</code> | pass |
+| 2 Budget | <code>50</code>, <code>49.99</code>, <code>49.9</code>, <code>0.01</code> and padded input are accepted. 17 bad inputs are rejected and pick no gifts: empty, spaces only, null, <code>abc</code>, <code>0</code>, <code>0.00</code>, <code>-5</code>, <code>-0.01</code>, <code>49.999</code>, <code>1e3</code>, <code>12,50</code>, <code>£50</code>, <code>5.</code>, <code>.</code>, <code>NaN</code> and others | pass |
+| 3 Gift format | Spaces are trimmed; a name with one comma (<code>Socks, red</code>) and with several commas plus a colon both read correctly; Windows line endings work | pass |
+| 4 Blank lines | Blank and spaces-only lines are skipped and line numbers still count them; a box with only blank lines gives no error | pass |
+| 5 Malformed lines | Missing <code>:</code>, empty person, empty name, 1 or 2 parts, nothing after <code>:</code>. Each must name &quot;Line 3&quot;, quote the line and pick nothing | 6 pass, <b>1 fail</b> (comma-only name) |
+| 6 Price/joy | Prices <code>0</code>, <code>0.00</code>, <code>-5</code>, <code>abc</code>, <code>1.234</code>, empty, <code>1e2</code>, <code>£5</code>, <code>5..0</code>, <code>+5</code> are rejected. Joy <code>0</code>, <code>11</code>, <code>7.5</code>, <code>abc</code>, empty, <code>-1</code>, <code>1e1</code>, <code>7.0</code> are rejected. Edge values £0.01, joy 1 and joy 10 are accepted | pass |
+| 7 Picking rule | Cases where picking the highest-joy gift first, or the best joy-per-pound first, gives the wrong answer; <code>mum</code>/<code>Mum</code>/<code>MUM</code> count as one person; a full end-to-end run; <b>500 random cases compared with a check of every possible combination</b>; 1,000 gifts finish within 2 s | pass |
+| 8 Exact money | £0.10 + £0.20 fits £0.30 exactly; a gift priced exactly at the remaining budget fits; 1p over does not; tricky amounts like <code>0.29</code> and <code>4.35</code> convert exactly; ten £0.10 gifts fit £1.00 | pass |
+| 9 Results shown | <code>£x.xx</code> formatting; the page&#x27;s own script, run against a stand-in page, shows each chosen gift, total joy, money spent and money left; clear messages for &quot;nothing fits&quot; and &quot;no ideas&quot;; errors appear on the page; HTML typed into the inputs is shown as text, not run | pass |
+| 10 Festive look | The page&#x27;s own styles define red, green, gold and cream; contrast meets 4.5:1 for 8 colour pairs; gold heading text against 3:1; the button and error box have distinct styling and the error uses <code>role=&quot;alert&quot;</code> | 3 pass, <b>1 fail</b> (gold contrast) |
+
+<b>What the tests can&#x27;t fully prove</b>
+- <b>R1:</b> &quot;works when opened offline&quot; is checked only by confirming nothing external is referenced. The page was never opened in a real browser.
+- <b>R10:</b> &quot;festive&quot; and &quot;stands out clearly&quot; are partly a matter of taste. The tests measure contrast and check that the styles exist, nothing more.
+
+I did not change anything in <code>app/</code>.</div></div>
+<div class="card" style="border-left-color:#b45309"><h3>🗡️ Slate <span>Critic · OpenClaw agent <code>critic</code> · 51.0s · $0.18</span></h3><div class="body">I checked both of Wren&#x27;s failures by hand against the code and agree they are real app bugs. I could not run the tests, so the 70/2 count is Wren&#x27;s.
+
+<b>Findings</b>
+
+1. <b>major</b> <code>app/logic.js:48-49</code>. <b>R5:</b> a gift name made only of commas and spaces is accepted. <code>Mum: , , 5, 7</code> becomes the name <code>&quot;,&quot;</code>, and <code>Mum: , Socks, 5, 7</code> becomes <code>&quot;, Socks&quot;</code>. The code joins the parts back together before checking for an empty name.
+   <b>Fix:</b> <code>if (name.replace(/[\s,]/g, &quot;&quot;) === &quot;&quot;) return { error: where + &quot;: the gift name is empty.&quot; };</code>
+
+2. <b>major</b> <code>app/index.html:15</code>. <b>R10:</b> the word &quot;Budget&quot; in the heading uses <code>h1 span { color: var(--gold) }</code> (<code>#d4a017</code>) on cream <code>#fffaf0</code>. I worked it out at 2.28:1, which matches Wren. That is under 3:1, the usual minimum even for large heading text.
+   <b>Fix:</b> use a darker gold for text only, e.g. <code>h1 span { color:#a67c00; }</code> (about 3.7:1). Keep <code>--gold</code> for borders.
+
+3. <b>minor</b> <code>tests/app.test.js</code> (R10 contrast test). Most colours are copied into the test as fixed values (<code>#8e0e18</code>, <code>#7a0010</code>, <code>#ffe3e3</code>, <code>#444444</code>). Only <code>--ink</code>, <code>--cream</code>, <code>--red</code> and <code>--green</code> are read from the page&#x27;s styles. If the CSS changes, the test can stay green while the page fails. The <code>.notice</code> message box isn&#x27;t checked at all.
+   <b>Fix:</b> read each colour from the page&#x27;s styles, and add a check for the notice box.
+
+4. <b>minor</b> <code>tests/app.test.js</code> (R5 cases). There&#x27;s no test for a name with an empty piece in the middle or at the end, like <code>Mum: Socks,, 5, 7</code>. The app currently accepts that line with the name <code>Socks,</code>.
+   <b>Fix:</b> decide whether that line is allowed, then add a test that pins it down.
+
+<b>Not found, checked:</b> the picking rule really does find the best answer, and it rebuilds the chosen list correctly. Money is handled in pence. Text typed into the page is escaped, so HTML isn&#x27;t run. Blank lines still count towards line numbers. The test counts and numbers (30 and 71) match what Wren reported.
+
+R1 (works offline) and R10 (festive) were never checked in a real browser. Wren already said this.
+
+VERDICT: FIX</div></div>
+<div class="card gate halt">🛑 HALT — Critic verdict: FIX. Nothing ships. Work goes back to the Programmer.</div>
+<div class="card" style="border-left-color:#7c3aed"><h3>🛠️ Bix <span>Programmer · OpenClaw agent <code>programmer</code> · 21.3s · $0.07</span></h3><div class="body">I made both fixes and ran them. One thing is only partly fixed: Slate&#x27;s suggested check still accepts <code>Mum: , Socks, 5, 7</code>, with the name <code>, Socks</code>.
+
+<b>What changed</b>
+1. <b>R5, <code>app/logic.js:48</code>:</b> I used Slate&#x27;s check exactly: <code>if (name.replace(/[\s,]/g, &quot;&quot;) === &quot;&quot;) return { error: where + &quot;: the gift name is empty.&quot; };</code>. A name made only of commas and spaces is now an error.
+2. <b>R10, <code>app/index.html:15</code>:</b> the word &quot;Budget&quot; in the heading is now <code>#a67c00</code> instead of <code>#d4a017</code>. <code>--gold</code> is unchanged, so the borders look the same.
+
+<b>Real output</b> (temporary Node script, deleted afterwards):
+```
+Commas only =&gt; ERROR: Line 1 (&quot;Mum: , , 5, 7&quot;): the gift name is empty.
+Spaces+comma =&gt; ERROR: Line 1 (&quot;Mum:  ,  , 5, 7&quot;): the gift name is empty.
+Comma in name =&gt; Mum: Socks, red £5.00 || joy 7, spent £5.00, left £25.00
+Example =&gt; Mum: Socks, red £5.00 | Dad: Book £12.50 | Gran: Scarf £12.50 || joy 24, spent £30.00, left £0.00
+Mum: , Socks =&gt; Mum: , Socks £5.00 || joy 7, spent £5.00, left £25.00
+Mum: Socks,, =&gt; Mum: Socks, £5.00 || joy 7, spent £5.00, left £25.00
+Contrast #d4a017 on #fffaf0 (old): 2.28
+Contrast #a67c00 on #fffaf0 (new): 3.67
+```
+The new contrast is 3.67:1, up from 2.28:1, so it now passes the 3:1 minimum for large heading text. Valid names with commas, like <code>Socks, red</code>, still work, and the main example gives the same result as before.
+
+<b>Decision needed:</b> names that have some text plus an empty piece are still allowed. That covers <code>, Socks</code> (from finding 1) and <code>Socks,</code> (finding 4, minor). To reject both, the check should be &quot;every comma-separated piece of the name must have text,&quot; which still allows <code>Socks, red</code>. It&#x27;s a one-line change, but it&#x27;s a rule decision for Noor or Slate, so I&#x27;ve left it alone.
+
+I didn&#x27;t touch <code>tests/</code> (finding 3), because you asked for changes in <code>app/</code> only. The page still hasn&#x27;t been opened in a real browser.</div></div>
+<div class="card" style="border-left-color:#0f766e"><h3>🔬 Wren <span>Tester · OpenClaw agent <code>tester</code> · 28.4s · $0.09</span></h3><div class="body">Both earlier failures are fixed: <code>node --test tests/</code> now passes all 74 tests (Node v18.19.1).
+
+```
+# tests 74
+# pass 74
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+```
+
+<b>What changed in <code>app/</code></b>
+- <b>R5, gift names made only of commas:</b> <code>logic.js</code> now rejects a gift name if nothing is left after removing commas and spaces. The old failing test (test 30, <code>Mum: , , 5, 7</code>) now passes.
+- <b>R10, gold heading text:</b> <code>index.html</code> now colours the word &quot;Budget&quot; in the heading <code>#a67c00</code>, a darker gold. Borders still use the original gold.
+
+<b>Changes to the tests</b>
+- <b>Fixed a gap in my own test (R10).</b> The first re-run gave 71 passed and 1 failed: my contrast test still read the old gold colour, not the one the heading actually uses. It now reads the heading&#x27;s real colour from the page&#x27;s styles, and that colour meets the 3:1 minimum for large text.
+- <b>Added (R5):</b> names like <code>,,</code>, <code>, , ,</code> and <code>  ,  ,</code> with a valid price and joy are each rejected, with an error naming line 1.
+- <b>Added (R3/R5):</b> real names that contain commas still read correctly after the fix, e.g. <code>Socks, red</code> and <code>Tea: green, loose</code>.
+
+This makes 74 tests, up from 72. All requirement areas R1 to R10 now pass, and the requirement-to-test map is otherwise as before.
+
+<b>Still accepted, and possibly not wanted:</b> lines like <code>Mum: , red, 5, 7</code> and <code>Mum: red, , 5, 7</code> are accepted, with gift names <code>&quot;, red&quot;</code> and <code>&quot;red,&quot;</code>. REQUIREMENTS.md doesn&#x27;t say these are invalid, so I haven&#x27;t counted them as failures.
+
+I did not change anything in <code>app/</code>.</div></div>
+<div class="card" style="border-left-color:#b45309"><h3>🗡️ Slate <span>Critic · OpenClaw agent <code>critic</code> · 13.2s · $0.09</span></h3><div class="body">Both fixes are in the code, and the new tests check them. I couldn&#x27;t run the suite, so the 74 passing is Wren&#x27;s count.
+
+<b>Checked</b>
+- <b>R5:</b> <code>app/logic.js:48</code> now rejects a gift name with nothing left after removing commas and spaces. Real names with commas still read correctly, and the new tests cover both.
+- <b>R10:</b> <code>app/index.html:15</code> now uses <code>#a67c00</code> for the word &quot;Budget&quot;. My earlier estimate was about 3.7:1 on cream, which meets the 3:1 minimum. The test now reads the colour the heading actually uses, so changing the CSS can&#x27;t leave it falsely green.
+- The total adds up: 72 tests plus 2 new ones makes 74.
+
+<b>Findings</b>
+1. <b>minor</b> Wren&#x27;s report contradicts itself. It lists changes to <code>app/</code>, then ends with &quot;I did not change anything in <code>app/</code>&quot;. Both changes are present in the files.
+   <b>Fix:</b> have whoever made the change record it, so the history is clear.
+2. <b>minor</b> <code>tests/app.test.js</code> (R10 test for the 4.5:1 standard). This is still open from my first review. The button hover, error box and hint colours are typed into the test as fixed values, not read from the page&#x27;s styles, and the notice box still isn&#x27;t checked.
+   <b>Fix:</b> read each colour from the page&#x27;s styles.
+3. <b>minor</b> <code>app/logic.js:47</code>. <code>Mum: , red, 5, 7</code> is still accepted as the name <code>, red</code>. REQUIREMENTS.md doesn&#x27;t forbid it, so it&#x27;s a product decision, not a failure.
+   <b>Fix:</b> either reject empty pieces inside a name or tidy them away, then add a test that pins down the choice.
+
+Nothing new is blocking.
+
+VERDICT: SHIP</div></div>
+<div class="card gate ship">✅ Critic verdict: SHIP. All checks passed.</div>
+</main>
+<div id="bar"><button id="next">Next ▶</button><button id="play">Auto-play</button><button id="all">Show all</button>
+<span id="count"></span></div>
+<script>
+  var cards = document.querySelectorAll(".card"), shown = 0, timer = null;
+  function next() {
+    if (shown >= cards.length) { stop(); return; }
+    cards[shown].classList.add("show");
+    cards[shown].scrollIntoView({ behavior: "smooth", block: "start" });
+    shown++;
+    document.getElementById("count").textContent = shown + " / " + cards.length;
+  }
+  function stop() { clearInterval(timer); timer = null; document.getElementById("play").textContent = "Auto-play"; }
+  function play() {
+    if (timer) { stop(); return; }
+    document.getElementById("play").textContent = "Pause";
+    next(); timer = setInterval(next, 6000);
+  }
+  document.getElementById("next").onclick = next;
+  document.getElementById("play").onclick = play;
+  document.getElementById("all").onclick = function () { while (shown < cards.length) next(); window.scrollTo(0, 0); };
+  document.addEventListener("keydown", function (e) {
+    if (e.key === " " || e.key === "ArrowRight") { e.preventDefault(); next(); }
+    if (e.key === "p" || e.key === "P") play();
+  });
+  next();
+</script></body></html>

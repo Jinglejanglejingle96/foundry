@@ -13,7 +13,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent
 WS = Path.home() / ".openclaw-foundry" / "ws"
-KEYFILE = Path("/mnt/c/Users/User/.foundry/anthropic-key.txt")
+KEYFILE = Path(os.environ.get("FOUNDRY_KEYFILE", "/mnt/c/Users/User/.foundry/anthropic-key.txt"))  # file holding the API key
 OC = ["openclaw", "--profile", "foundry"]
 ROLES = {  # role: (title, emoji, what it may hand back to the project)
     "lead": ("Lead", "🧭", []),
@@ -134,6 +134,21 @@ def collect_audit(run):
     return len([l for l in out if "DENIED" in l])
 
 
+def result(pdir):
+    """The plain-English ending: verdict, numbers, and the two files to open."""
+    from replay import build
+    from report import summary
+    s = summary(pdir)
+    page, _ = build(pdir.name, pdir)
+    print(f"\n==== Foundry result: {s['verdict']} ====")
+    print("The Critic approved the app." if s["verdict"] == "SHIP" else "The Critic did NOT approve the app. Treat it as unfinished.")
+    print(f"{s['turns']} agent turns, {s['seconds'] // 60} min {s['seconds'] % 60} s, ${s['cost']:.2f}. "
+          f"OpenShell: {s['denied']} denied, {s['allowed']} allowed.")
+    if s["has_app"]:
+        print(f"Open the app:     {pdir / 'app' / 'index.html'}")
+    print(f"Watch the replay: {page}", flush=True)
+
+
 def main():
     args = sys.argv[1:]
     plain = not (os.environ.get("FOUNDRY_NAMES") == "fun" or "--fun-names" in args)
@@ -175,6 +190,7 @@ def main():
         blocks = collect_audit(run)
         run.log(event="audit", denied_lines=blocks)
         print(f"\n[conductor] OpenShell DENIED events this run: {blocks} (see audit.log)", flush=True)
+        result(run.dir)
 
 
 if __name__ == "__main__":
