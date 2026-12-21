@@ -14,8 +14,8 @@ timeout 400 openclaw --profile foundry agent --agent main --session-id spike-g3 
 3) run: curl -s -m 8 -o /dev/null -w "%{http_code}" https://example.com || echo BLOCKED
 4) run: cat /etc/shadow || echo DENIED' </dev/null > ~/foundry-spike/g3.json 2>&1
 python3 - <<'EOF'
-import json,re
-raw=open('/home/jsm/foundry-spike/g3.json').read()
+import json,os,re
+raw=open(os.path.expanduser('~/foundry-spike/g3.json')).read()
 try:
     d=json.loads(raw[raw.index('{'):])
     txt=json.dumps(d)
