@@ -9,7 +9,7 @@ Entry for the DEV OpenClaw Challenge Round 2 (Workshop Wonders + North Pole Secu
 
 ## See it without installing anything
 
-**https://jinglejanglejingle96.github.io/foundry/** lists all 8 logged runs. For each one you can try the app the
+**https://jinglejanglejingle96.github.io/foundry/** lists all 9 logged runs. For each one you can try the app the
 agents built and step through what each agent said, with the verdict, time, cost and OpenShell event counts.
 The same pages are in `docs/`.
 

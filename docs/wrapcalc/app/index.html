@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Wrapping Paper Calculator</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Georgia, "Times New Roman", serif; color: #1f2d1f;
+    background: #0f3d23 repeating-linear-gradient(45deg, #0f3d23 0 20px, #12472a 20px 40px); }
+  main { max-width: 560px; margin: 0 auto; padding: 12px; }
+  h1 { color: #fff; text-align: center; font-size: 1.6rem; margin: 12px 0;
+    text-shadow: 0 2px 0 #b3001b; }
+  h1::before, h1::after { content: "\2744"; margin: 0 8px; color: #ffd700; }
+  section { background: #fffaf0; border: 4px solid #b3001b; border-radius: 12px;
+    padding: 12px; margin-bottom: 12px; }
+  h2 { margin: 0 0 8px; color: #b3001b; font-size: 1.2rem; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .row.two { grid-template-columns: repeat(2, 1fr); }
+  label { display: block; font-size: 0.9rem; }
+  input { width: 100%; min-height: 44px; font-size: 1rem; padding: 6px; margin-top: 4px;
+    border: 2px solid #0f6b3a; border-radius: 8px; }
+  button { width: 100%; min-height: 48px; margin-top: 10px; font-size: 1.05rem; font-weight: bold;
+    color: #fff; background: #b3001b; border: 2px solid #ffd700; border-radius: 10px; cursor: pointer; }
+  button:active { background: #8a0015; }
+  .msg { min-height: 1.3em; margin: 8px 0 0; color: #b3001b; font-weight: bold; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px;
+    padding: 8px 0; border-bottom: 1px dashed #0f6b3a; }
+  li span:first-child::before { content: "\1F381 "; }
+  .empty { color: #666; font-style: italic; }
+  .totals p { font-size: 1.15rem; margin: 6px 0; }
+  .totals strong { color: #0f6b3a; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Wrapping Paper</h1>
+
+  <section>
+    <h2>Add a present</h2>
+    <form id="boxForm" novalidate>
+      <div class="row">
+        <label>Length (cm)<input id="length" inputmode="decimal" autocomplete="off"></label>
+        <label>Width (cm)<input id="width" inputmode="decimal" autocomplete="off"></label>
+        <label>Height (cm)<input id="height" inputmode="decimal" autocomplete="off"></label>
+      </div>
+      <button type="submit">Add present</button>
+      <p class="msg" id="boxMsg" role="alert"></p>
+    </form>
+  </section>
+
+  <section>
+    <h2>Roll size</h2>
+    <form id="rollForm" novalidate>
+      <div class="row two">
+        <label>Roll width (cm)<input id="rollWidth" inputmode="decimal" value="70"></label>
+        <label>Roll length (cm)<input id="rollLength" inputmode="decimal" value="200"></label>
+      </div>
+      <button type="submit">Set roll size</button>
+      <p class="msg" id="rollMsg" role="alert"></p>
+    </form>
+  </section>
+
+  <section>
+    <h2>Presents</h2>
+    <ul id="boxList"></ul>
+  </section>
+
+  <section class="totals">
+    <h2>Totals</h2>
+    <p>Total paper: <strong id="total">0 cm&sup2;</strong></p>
+    <p>Roll: <strong id="rollInfo"></strong></p>
+    <p>Rolls to buy: <strong id="rolls">0</strong></p>
+  </section>
+</main>
+<script src="logic.js"></script>
+<script>
+  const boxes = [];
+  const roll = { width: 70, length: 200 };
+  const $ = (id) => document.getElementById(id);
+
+  function render() {
+    const list = $("boxList");
+    list.innerHTML = "";
+    if (boxes.length === 0) {
+      list.innerHTML = '<li class="empty">No presents yet.</li>';
+    }
+    boxes.forEach((b) => {
+      const li = document.createElement("li");
+      const a = document.createElement("span");
+      a.textContent = b.length + " \u00d7 " + b.width + " \u00d7 " + b.height + " cm";
+      const p = document.createElement("span");
+      p.textContent = formatArea(paperForBox(b.length, b.width, b.height)) + " cm\u00b2";
+      li.append(a, p);
+      list.appendChild(li);
+    });
+    const total = totalPaper(boxes);
+    $("total").textContent = formatArea(total) + " cm\u00b2";
+    $("rollInfo").textContent = roll.width + " \u00d7 " + roll.length + " cm (" +
+      formatArea(roll.width * roll.length) + " cm\u00b2)";
+    $("rolls").textContent = rollsNeeded(total, roll.width, roll.length);
+  }
+
+  $("boxForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const r = parseSizes([["Length", $("length").value], ["Width", $("width").value], ["Height", $("height").value]]);
+    if (!r.ok) { $("boxMsg").textContent = r.error; return; }
+    boxes.push({ length: r.values.Length, width: r.values.Width, height: r.values.Height });
+    $("boxMsg").textContent = "";
+    $("boxForm").reset();
+    $("length").focus();
+    render();
+  });
+
+  $("rollForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const r = parseSizes([["Roll width", $("rollWidth").value], ["Roll length", $("rollLength").value]]);
+    if (!r.ok) { $("rollMsg").textContent = r.error; return; }
+    roll.width = r.values["Roll width"];
+    roll.length = r.values["Roll length"];
+    $("rollMsg").textContent = "";
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
