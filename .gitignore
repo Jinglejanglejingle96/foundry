@@ -4,3 +4,4 @@ __pycache__/
 *.log
 spike/dl-plugin/
 shots/
+!docs/**/audit.log

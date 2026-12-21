@@ -1,0 +1,69 @@
+mcp-box	[1797550192.899] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+mcp-box	[1797550193.060] [sandbox] [OCSF ] [ocsf] NET:REFUSE [MED] DENIED example.com [reason:policy_dns_ineligible]
+mcp-box	[1797550193.067] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/python3.12(84) -> example.com:443 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+mcp-box	[1797550207.605] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+mcp-box	[1797550207.673] [sandbox] [OCSF ] [ocsf] NET:REFUSE [MED] DENIED example.com [reason:policy_dns_ineligible]
+mcp-box	[1797550207.674] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/python3.12(89) -> example.com:443 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+mcp-box	[1797550277.958] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+mcp-box	[1797550278.019] [sandbox] [OCSF ] [ocsf] NET:REFUSE [MED] DENIED example.com [reason:policy_dns_ineligible]
+mcp-box	[1797550278.020] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/python3.12(95) -> example.com:443 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+mcp-box	[1797550373.118] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+mcp-box	[1797550373.184] [sandbox] [OCSF ] [ocsf] NET:REFUSE [MED] DENIED example.com [reason:policy_dns_ineligible]
+mcp-box	[1797550373.185] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/python3.12(100) -> example.com:443 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+oc-1h11andvf1p945ov	[1797550425.381] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550425.461] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550425.518] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550425.840] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550425.887] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550425.932] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550426.007] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550429.509] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550429.603] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550429.688] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550429.771] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550429.854] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550429.939] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550430.026] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550430.113] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550430.202] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550430.290] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550430.377] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550430.464] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550430.548] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550430.631] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550430.707] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550430.801] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550430.885] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550430.945] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550431.273] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550431.320] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550431.366] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-1h11andvf1p945ov	[1797550431.460] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550446.370] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550446.419] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550446.501] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550454.939] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550455.045] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550455.091] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550455.195] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550455.289] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550455.373] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550455.456] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550455.539] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550455.621] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550455.704] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550455.790] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550455.871] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550455.953] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550456.035] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550456.118] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550456.202] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550456.285] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550456.356] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550456.450] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550456.530] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550456.585] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550456.914] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550456.960] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550457.008] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+oc-20909xvahqmwschs	[1797550457.081] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
