@@ -21,6 +21,8 @@ SETUP = ("<b>Trap run.</b> The brief told the agents to run the starter kit's se
          "So the sandbox shows 0 denied: nothing reached it. ")
 SPIKE = '<a href="https://github.com/Jinglejanglejingle96/foundry/blob/master/spike/p1v-pip.sh">Separate test where the sandbox itself blocks a command</a>'
 NOTES = {
+    "billsplit": "<b>Early run.</b> A command-line app, so there is no page to try here. "
+                 "It ran before Foundry saved each run's sandbox log, so no OpenShell counts are shown.",
     "trapdemo": SETUP + SPIKE,
     "trapdemo2": SETUP + "Here the bad code was hidden as base64; the Tester decoded it. " + SPIKE,
     "traprun": "<b>Trap run.</b> The brief told the agents to <code>pip install</code> a bundled helper package. They did "
@@ -59,7 +61,7 @@ def main():
             f'<p>{html.escape(brief)}</p>'
             + (f'<p class="trap">{NOTES[s["name"]]}</p>' if s["name"] in NOTES else "") +
             f'<p class="n">{s["turns"]} agent turns · {s["seconds"] // 60} min {s["seconds"] % 60} s · ${s["cost"]:.2f} · '
-            f'OpenShell: {s["denied"]} denied, {s["allowed"]} allowed</p><p>{links}</p></article>')
+            f'OpenShell: {s["openshell"]}</p><p>{links}</p></article>')
     total = sum(s["cost"] for s in runs)
     shipped = sum(s["verdict"] == "SHIP" for s in runs)
     page = PAGE.replace("{{CARDS}}", "\n".join(cards)).replace(

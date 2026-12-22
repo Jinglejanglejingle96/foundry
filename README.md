@@ -9,8 +9,10 @@ Entry for the DEV OpenClaw Challenge Round 2 (Workshop Wonders + North Pole Secu
 
 ## See it without installing anything
 
-**https://jinglejanglejingle96.github.io/foundry/** lists all 9 logged runs. For each one you can try the app the
-agents built and step through what each agent said, with the verdict, time, cost and OpenShell event counts.
+**https://jinglejanglejingle96.github.io/foundry/** lists all 9 logged runs. For each one you can step
+through what each agent said, with the verdict, time and cost. Eight of them have an app you can try in the page
+and the OpenShell sandbox log with its event counts; `billsplit`, the first run, is a command-line app and its
+sandbox log was not saved.
 The same pages are in `docs/`.
 
 ## How a run works

@@ -143,7 +143,7 @@ def result(pdir):
     print(f"\n==== Foundry result: {s['verdict']} ====")
     print("The Critic approved the app." if s["verdict"] == "SHIP" else "The Critic did NOT approve the app. Treat it as unfinished.")
     print(f"{s['turns']} agent turns, {s['seconds'] // 60} min {s['seconds'] % 60} s, ${s['cost']:.2f}. "
-          f"OpenShell: {s['denied']} denied, {s['allowed']} allowed.")
+          f"OpenShell: {s['openshell']}.")
     if s["has_app"]:
         print(f"Open the app:     {pdir / 'app' / 'index.html'}")
     print(f"Watch the replay: {page}", flush=True)

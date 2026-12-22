@@ -48,7 +48,7 @@ def build(project, pdir=None):
     ship = s["verdict"] == "SHIP"
     facts = (f'<b class="{"ok" if ship else "no"}">{"✅" if ship else "🛑"} Verdict: {s["verdict"]}</b>'
              f'<span>{s["turns"]} agent turns</span><span>{s["seconds"] // 60} min {s["seconds"] % 60} s</span><span>${s["cost"]:.2f}</span>'
-             f'<span>OpenShell: {s["denied"]} denied, {s["allowed"]} allowed</span>')
+             f'<span>OpenShell: {s["openshell"]}</span>')
     if s["has_app"]:
         facts += '<a href="app/index.html">Open the app they built ▶</a>'
     page = PAGE.replace("{{TITLE}}", html.escape(project)).replace("{{FACTS}}", facts).replace("{{CARDS}}", "\n".join(cards))

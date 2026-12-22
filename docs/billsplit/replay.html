@@ -26,7 +26,7 @@
   #facts a { background: #2563eb; color: #fff; text-decoration: none; font-weight: 700; }
 </style></head><body><main>
 <h1>Foundry replay: billsplit <small>real agent replies from runs.jsonl, every tool call inside an OpenShell sandbox</small></h1>
-<div id="facts"><b class="ok">✅ Verdict: SHIP</b><span>7 agent turns</span><span>7 min 48 s</span><span>$1.32</span><span>OpenShell: 0 denied, 0 allowed</span></div>
+<div id="facts"><b class="ok">✅ Verdict: SHIP</b><span>7 agent turns</span><span>7 min 48 s</span><span>$1.32</span><span>OpenShell: Sandbox log unavailable</span></div>
 <div class="card brief"><h3>📝 The brief (typed by a human)</h3><div class="body">A command-line bill splitter for a group dinner. I type the total bill, the tip percentage and the names of the people. Some people can say they only had a cheaper meal: I type their name and how much their own food cost, and they pay that plus their share of the tip. Everyone else splits the rest evenly. Show what each person pays, in pounds, and make sure the amounts add up exactly to the total including tip.</div></div>
 <div class="card" style="border-left-color:#2563eb"><h3>🧭 June <span>Lead · OpenClaw agent <code>lead</code> · 33.0s · $0.06</span></h3><div class="body">1. <b>Inputs:</b> The program asks for the total bill in pounds, the tip percentage and a list of names. Each person can optionally be marked as &quot;cheaper meal&quot; and given their own food cost in pounds.
 2. <b>Grand total:</b> The grand total is the bill plus the tip, where tip = bill × tip% ÷ 100. Example: £100 with a 10% tip gives £110.00.

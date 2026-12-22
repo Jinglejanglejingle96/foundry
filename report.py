@@ -22,11 +22,19 @@ def usage(turn):
 def denied(project):
     f = project / "audit.log"
     if not f.exists():
-        return 0, 0
+        return None  # no log saved: the counts are unknown, not zero
     # Only this run's own sandboxes (named oc-*). An early run's log also caught a separate,
     # long-lived sandbox (mcp-box) whose blocks are not this team's.
     lines = [l for l in f.read_text(encoding="utf-8").splitlines() if l.startswith("oc-")]
     return sum("DENIED" in l for l in lines), sum("ALLOWED" in l for l in lines)
+
+
+def openshell(project, denied_word="denied", allowed_word="allowed"):
+    """The OpenShell line every page prints. A run without an audit.log says so instead of showing 0."""
+    counts = denied(project)
+    if counts is None:
+        return "Sandbox log unavailable"
+    return f"{counts[0]} {denied_word}, {counts[1]} {allowed_word}"
 
 
 def summary(project):
@@ -35,10 +43,9 @@ def summary(project):
     start = next((e for e in events if e.get("event") == "start"), {})
     end = next((e for e in events if e.get("event") == "end"), {})
     turns = [e for e in events if "role" in e]
-    d, a = denied(project)
     return {"name": project.name, "brief": (start.get("brief") or "").strip(), "verdict": end.get("verdict", "(none)"),
             "turns": len(turns), "seconds": round(sum(t.get("seconds") or 0 for t in turns)),
-            "cost": sum(usage(t)[2] for t in turns), "denied": d, "allowed": a,
+            "cost": sum(usage(t)[2] for t in turns), "openshell": openshell(project),
             "has_app": (project / "app" / "index.html").exists()}
 
 
@@ -61,8 +68,7 @@ def report_project(project):
         out.append(f"**Team:** {team}  ")
     out.append(f"**Brief:** {brief}  ")
     out.append(f"**Verdict:** {end.get('verdict','(none)')}  ")
-    d, a = denied(project)
-    out.append(f"**OpenShell events:** {d} DENIED, {a} ALLOWED  ")
+    out.append(f"**OpenShell events:** {openshell(project, 'DENIED', 'ALLOWED')}  ")
     out.append("")
     out.append("| # | Role | Model | Seconds | Tokens | Cost (USD) |")
     out.append("|---|------|-------|--------:|-------:|-----------:|")
