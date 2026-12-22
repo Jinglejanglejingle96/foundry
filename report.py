@@ -34,7 +34,9 @@ def openshell(project, denied_word="denied", allowed_word="allowed"):
     counts = denied(project)
     if counts is None:
         return "Sandbox log unavailable"
-    return f"{counts[0]} {denied_word}, {counts[1]} {allowed_word}"
+    # "recorded": the counts are what the saved log holds. Runs before the -n fix in conductor.py
+    # saved only the last 200 log lines of each sandbox.
+    return f"{counts[0]} {denied_word}, {counts[1]} {allowed_word} recorded"
 
 
 def summary(project):

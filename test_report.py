@@ -22,7 +22,7 @@ class OpenShellLine(unittest.TestCase):
     def test_log_is_counted(self):
         log = "oc-1 NET:OPEN DENIED a\noc-1 FS ALLOWED b\noc-1 FS ALLOWED c\nmcp-box NET DENIED other sandbox\n"
         with tempfile.TemporaryDirectory() as tmp:
-            self.assertEqual(summary(run_dir(tmp, log))["openshell"], "1 denied, 2 allowed")
+            self.assertEqual(summary(run_dir(tmp, log))["openshell"], "1 denied, 2 allowed recorded")
 
 
 if __name__ == "__main__":

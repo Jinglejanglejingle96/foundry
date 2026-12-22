@@ -123,7 +123,8 @@ def collect_audit(run):
              if l.strip() and l.split()[0].startswith("oc-")]  # this run's agent sandboxes only, not named spikes
     out = []
     for sb in boxes:
-        lg = subprocess.run(["openshell", "logs", sb, "--since", "30m"], capture_output=True, text=True,
+        # -n: `openshell logs` returns only the last 200 lines by default, which cut early DENIED lines off
+        lg = subprocess.run(["openshell", "logs", sb, "--since", "30m", "-n", "100000"], capture_output=True, text=True,
                             stdin=subprocess.DEVNULL, timeout=60)
         for line in lg.stdout.splitlines():
             if "DENIED" in line or "ALLOWED" in line:

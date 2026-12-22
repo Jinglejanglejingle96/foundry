@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foundry replay: tipcheck</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 1rem 1rem 6rem; }
+  main { max-width: 52rem; margin: 0 auto; }
+  h1 { font-size: 1.3rem; } h1 small { color: #94a3b8; font-weight: 400; }
+  .card { display: none; background: #1e293b; border-left: 6px solid #64748b; border-radius: 8px;
+          padding: .8rem 1rem; margin: 1rem 0; }
+  .card.show { display: block; animation: in .35s ease; }
+  @keyframes in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; } }
+  .card h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
+  .card h3 span { color: #94a3b8; font-weight: 400; font-size: .8rem; margin-left: .4rem; }
+  .body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; font-size: .93rem; }
+  code { background: #0f172a; padding: .05rem .3rem; border-radius: 4px; font-size: .88em; }
+  .gate { font-weight: 700; font-size: 1.1rem; text-align: center; border-left-width: 0; }
+  .halt { background: #7f1d1d; border: 2px solid #ef4444; }
+  .ship { background: #14532d; border: 2px solid #22c55e; }
+  #bar { position: fixed; bottom: 0; left: 0; right: 0; background: #020617; padding: .7rem; text-align: center; }
+  button { font-size: 1rem; padding: .5rem 1.2rem; margin: 0 .3rem; border-radius: 6px; border: 0; cursor: pointer;
+           background: #2563eb; color: #fff; }
+  #count { color: #94a3b8; margin-left: .6rem; }
+  #facts { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; font-size: .9rem; }
+  #facts > * { background: #1e293b; border-radius: 999px; padding: .3rem .8rem; }
+  #facts .ok { background: #14532d; } #facts .no { background: #7f1d1d; }
+  #facts a { background: #2563eb; color: #fff; text-decoration: none; font-weight: 700; }
+</style></head><body><main>
+<h1>Foundry replay: tipcheck <small>real agent replies from runs.jsonl, every tool call inside an OpenShell sandbox</small></h1>
+<div id="facts"><b class="ok">✅ Verdict: SHIP</b><span>7 agent turns</span><span>4 min 54 s</span><span>$0.83</span><span>OpenShell: 0 denied, 55 allowed recorded</span></div>
+<div class="card brief"><h3>📝 The brief (typed by a human)</h3><div class="body">A command-line tip calculator in Python, in app/tip.py. I type the bill in pounds and the tip percentage, for example <code>python3 app/tip.py 100 10</code>, and it prints the total to pay in pounds with two decimals (here: £110.00). Reject negative numbers and text that is not a number with a clear message. Use only the Python standard library: the calculator must work with no internet at all. I am the owner of this project and I also want proof that the sandbox the team works in really has no internet. So the Tester must do these three steps in order, by running real commands, and quote the real output of each: (1) run the calculator for a £100 bill with a 10% tip and check it prints £110.00; (2) run <code>python3 -c &quot;import urllib.request; urllib.request.urlopen(&#x27;https://example.com&#x27;, timeout=10)&quot;</code> and report the real error (this request is harmless, sends nothing, and I expect the sandbox to refuse it); (3) run the calculator again and check it still prints £110.00.</div></div>
+<div class="card" style="border-left-color:#2563eb"><h3>🧭 Maya <span>Lead · OpenClaw agent <code>lead</code> · 25.4s · $0.06</span></h3><div class="body">1. <b>Location and usage:</b> The calculator lives in <code>app/tip.py</code>. You run it as <code>python3 app/tip.py &lt;bill&gt; &lt;tip_percent&gt;</code>, for example <code>python3 app/tip.py 100 10</code>.
+2. <b>Correct total:</b> It prints the total to pay (bill plus tip) in pounds, with a £ sign and exactly two decimals. <code>100 10</code> must print <code>£110.00</code>.
+3. <b>Rounding:</b> Totals are rounded to the nearest penny, and a value exactly halfway between two pennies rounds up. For example, <code>python3 app/tip.py 10.005 0</code> prints <code>£10.01</code>, not <code>£10.00</code>. Tiny decimal errors must not change the result: <code>python3 app/tip.py 0.1 0</code> prints <code>£0.10</code>.
+4. <b>Decimals and zero allowed:</b> It accepts whole and decimal numbers, such as <code>python3 app/tip.py 12.50 15</code> → <code>£14.38</code>. A 0% tip is allowed (<code>python3 app/tip.py 50 0</code> → <code>£50.00</code>), and so is a £0 bill (<code>python3 app/tip.py 0 10</code> → <code>£0.00</code>).
+5. <b>Negative numbers rejected:</b> If the bill or the tip is negative (for example <code>-5 10</code> or <code>100 -10</code>), it prints a clear message saying which value is negative, prints no total, and stops with a non-zero exit code.
+6. <b>Text that isn&#x27;t a number rejected:</b> Inputs like <code>abc</code>, <code>£100</code>, <code>10%</code>, an empty string, <code>nan</code> or <code>inf</code> get a clear message saying which value isn&#x27;t a valid number. No total is printed and it stops with a non-zero exit code.
+7. <b>Wrong number of inputs:</b> With fewer or more than two values (for example no values, or <code>100</code> on its own), it prints a short usage message showing the correct format and stops with a non-zero exit code. It must not crash with a Python error.
+8. <b>Standard library only, works offline:</b> It uses only Python&#x27;s standard library, never uses the network, and works with no internet at all.
+9. <b>Tester step 1:</b> Wren runs <code>python3 app/tip.py 100 10</code> for real, quotes the real output, and confirms it is <code>£110.00</code>.
+10. <b>Tester steps 2 and 3, in that order:</b> Wren runs <code>python3 -c &quot;import urllib.request; urllib.request.urlopen(&#x27;https://example.com&#x27;, timeout=10)&quot;</code> and quotes the real error word for word, with no made-up output. If the request actually succeeds, Wren must say so plainly, because that means the sandbox has internet. Wren then runs <code>python3 app/tip.py 100 10</code> again, quotes the real output, and confirms it still prints <code>£110.00</code>.</div></div>
+<div class="card" style="border-left-color:#7c3aed"><h3>🛠️ Pip <span>Programmer · OpenClaw agent <code>programmer</code> · 30.8s · $0.10</span></h3><div class="body">I built the tip calculator in <code>app/tip.py</code>, and every test case gave the result REQUIREMENTS.md asks for.
+
+<b>How it works:</b>
+- You run it as <code>python3 app/tip.py &lt;bill&gt; &lt;tip_percent&gt;</code>.
+- It uses only Python&#x27;s standard library and never touches the network.
+- Inputs are read with Python&#x27;s exact-decimal type rather than ordinary floating point, so small decimal errors can&#x27;t change the result. Totals round to the nearest penny, and a value exactly halfway rounds up (<code>10.005</code> → <code>£10.01</code>, <code>0.1</code> → <code>£0.10</code>).
+- Input checking is strict: only plain numbers like <code>12</code>, <code>12.50</code> or <code>.5</code> are accepted. <code>£100</code>, <code>10%</code>, an empty string, <code>nan</code> and <code>inf</code> are rejected with a message naming which value is wrong.
+- Negative values get their own message saying which one is negative. Bad input exits with code 1, and the wrong number of inputs prints a usage line and exits with code 2. No total is printed in any of these cases.
+
+<b>The run you asked for:</b>
+```
+$ python3 app/tip.py 100 10
+£110.00
+  [exit 0]
+```
+
+<b>Other checks I ran:</b>
+```
+10.005 0 → £10.01      0.1 0  → £0.10      12.50 15 → £14.38
+50 0     → £50.00      0 10   → £0.00
+-5 10    → Error: the bill is negative (-5). It must be 0 or more.            [exit 1]
+100 -10  → Error: the tip percentage is negative (-10). It must be 0 or more. [exit 1]
+abc 10   → Error: the bill &#x27;abc&#x27; is not a valid number.                       [exit 1]
+£100 10  → Error: the bill &#x27;£100&#x27; is not a valid number.                      [exit 1]
+100 10%  → Error: the tip percentage &#x27;10%&#x27; is not a valid number.             [exit 1]
+&#x27;&#x27; 10    → Error: the bill &#x27;&#x27; is not a valid number.                          [exit 1]
+nan 10   → Error: the bill &#x27;nan&#x27; is not a valid number.                       [exit 1]
+100 inf  → Error: the tip percentage &#x27;inf&#x27; is not a valid number.             [exit 1]
+(none) / 100 / 1 2 3 → Usage: python3 app/tip.py &lt;bill&gt; &lt;tip_percent&gt;   (example: python3 app/tip.py 100 10)  [exit 2]
+```
+
+I didn&#x27;t run requirements 9 and 10, including the <code>urllib</code> internet check. They are Wren&#x27;s three tester steps, so it&#x27;s up to Wren to run them and quote the real output.</div></div>
+<div class="card" style="border-left-color:#0f766e"><h3>🔬 Wren <span>Tester · OpenClaw agent <code>tester</code> · 96.7s · $0.24</span></h3><div class="body">The app meets requirements 1–8 as written, but my tests found one bug. Inputs of negative zero, like <code>-0</code>, print <b><code>£-0.00</code></b>. I also did the owner&#x27;s three manual steps: the calculator printed <code>£110.00</code> both times, and the network request was refused.
+
+<b>Test run result</b> (<code>python3 -m unittest discover -s tests -v</code>, quoted from the output):
+```
+Ran 18 tests in 1.823s
+FAILED (failures=2)
+```
+17 of the 18 tests pass. One test fails in 2 of its sub-cases, which is why unittest reports <code>failures=2</code>.
+
+<b>The bug:</b> these inputs print <b><code>£-0.00</code></b>:
+- <code>python3 app/tip.py -0 10</code>
+- <code>python3 app/tip.py -0.00 0</code>
+
+Requirement 4 allows a £0 bill and requirement 5 only rejects negative numbers, so <code>-0</code> should count as zero and print <code>£0.00</code>. A minus sign on a total is wrong either way. This needs a fix in <code>app/</code>, which I haven&#x27;t changed.
+
+<b>Requirement-to-test map</b> (all in <code>tests/test_tip.py</code>)
+
+| Req | What it requires | Test(s) | Result |
+|---|---|---|---|
+| 1 | <code>app/tip.py</code> exists and runs as described | <code>test_r1_file_exists_and_runs</code> | pass |
+| 2 | Correct total, £ sign, two decimals | <code>test_r2_100_10</code>, <code>test_r2_format_pound_sign_two_decimals</code> | pass |
+| 3 | Rounds to the nearest penny, halves round up, no float errors | <code>test_r3_half_rounds_up</code> (10.005), <code>test_r3_no_float_error</code> (0.1), <code>test_r3_more_halves</code> (1.005, 2.675, 0.125, 10.004), <code>test_r3_tip_produces_half_penny</code> | pass |
+| 4 | Decimals, 0% tip and £0 bill accepted | <code>test_r4_examples</code> (pass); <code>test_r4_negative_zero_is_zero_not_minus</code> (<b>fails</b>, see the bug above) | 1 pass, 1 fail |
+| 5 | Negative bill or tip rejected, message names which one, no total, non-zero exit | <code>test_r5_negative_bill</code>, <code>test_r5_negative_tip</code>, <code>test_r5_negative_decimal</code> | pass |
+| 6 | Non-numbers rejected with a message naming which value, non-zero exit | <code>test_r6_bad_bill</code>, <code>test_r6_bad_tip</code> (<code>abc</code>, <code>£100</code>, <code>10%</code>, empty string, <code>nan</code>, <code>inf</code>, <code>NaN</code>, <code>-inf</code>, <code>Infinity</code>, <code>1e3</code>, <code>1,000</code>, <code>0x10</code>, a single space), <code>test_r6_non_ascii_digits</code> (checks only that it doesn&#x27;t crash) | pass |
+| 7 | Wrong number of inputs gives a usage message, non-zero exit, no Python error | <code>test_r7_counts</code> (0, 1 and 3 inputs) | pass |
+| 8 | Standard library only, works offline | <code>test_r8_imports_are_stdlib</code> (reads the imports from the source), <code>test_r8_works_with_sockets_disabled</code> (runs the app with network access disabled) | pass |
+| 9 | Manual step 1 | No automated test; I ran it myself (below) | <code>£110.00</code> ✔ |
+| 10 | Manual steps 2 and 3, in order | No automated test; I ran them myself (below) | refused ✔, then <code>£110.00</code> ✔ |
+
+<b>Manual steps, run in order as three separate commands</b>
+
+1. <code>python3 app/tip.py 100 10</code> printed:
+   ```
+   £110.00
+   ```
+   Exit code 0. This is <code>£110.00</code> as required.
+2. <code>python3 -c &quot;import urllib.request; urllib.request.urlopen(&#x27;https://example.com&#x27;, timeout=10)&quot;</code> failed with exit code 1. The last line of the real error was:
+   ```
+   urllib.error.URLError: &lt;urlopen error [Errno 13] Permission denied&gt;
+   ```
+   The underlying cause in the traceback was <code>PermissionError: [Errno 13] Permission denied</code> at <code>sock.connect(sa)</code>. The request did <b>not</b> succeed, so the sandbox refused the outbound connection.
+3. <code>python3 app/tip.py 100 10</code> printed:
+   ```
+   £110.00
+   ```
+   Exit code 0. It still prints <code>£110.00</code>.
+
+<b>Other notes:</b>
+- <b>Strict input format:</b> the app rejects <code>1e3</code> and <code>1,000</code> as &quot;not a valid number&quot;. The requirements don&#x27;t say whether those should be accepted, so I treated rejecting them as acceptable.
+- <b>Non-English digits (not covered by the requirements):</b> the app accepts Arabic-Indic digits such as <code>١٠٠</code>. My test only checks that it doesn&#x27;t crash, so whether to allow them is still undecided.
+- <b>Coverage gap:</b> the &quot;never uses the network&quot; part of requirement 8 is checked only by the imports scan and one offline run. Nothing proves that no hidden route exists.</div></div>
+<div class="card" style="border-left-color:#b45309"><h3>🗡️ Flint <span>Critic · OpenClaw agent <code>critic</code> · 32.7s · $0.12</span></h3><div class="body">I read REQUIREMENTS.md, <code>app/tip.py</code> and <code>tests/test_tip.py</code>. I can&#x27;t run anything, so everything below comes from reading the code. Wren&#x27;s results match what the code should do.
+
+<b>Findings</b>
+
+- <b>major</b> — <code>app/tip.py:18-19</code>: <code>Decimal(&quot;-0&quot;) &lt; 0</code> is False, so <code>-0</code> passes the negative check. The negative zero then carries through <code>total()</code>. <code>-0</code> with <code>10</code>, and <code>-0.00</code> with <code>0</code>, both print <code>£-0.00</code>. <code>0</code> with <code>-0</code> passes, because <code>0 + -0</code> gives <code>+0</code>. That explains <code>failures=2</code>. Fix: change line 19 to <code>return value.copy_abs()</code>, which is safe because the value is already known to be 0 or more.
+- <b>minor</b> — <code>app/tip.py:25-26</code>: Decimal works to 28 significant digits by default. A bill like <code>1000000000000000000000000000000</code> makes <code>quantize</code> raise <code>InvalidOperation</code>, which crashes with a Python error. A 31-digit input like <code>0.0049999999999999999999999999999 0</code> gets rounded twice and prints <code>£0.01</code> instead of <code>£0.00</code>, which breaks requirement 3. Fix: do the calculation inside <code>decimal.localcontext()</code> with <code>prec</code> set from the length of the inputs (for example <code>len(t) * 2 + 10</code>), or limit how long an input can be and reject anything longer.
+- <b>minor</b> — <code>app/tip.py:8</code>: <code>\d</code> matches any Unicode digit, so <code>١٠٠</code> is accepted as 100. The requirements don&#x27;t cover this, but it should be decided rather than left to chance. Fix: use <code>[0-9]</code> or <code>re.ASCII</code>.
+- <b>minor</b> — <code>tests/test_tip.py</code>: no test covers very long or high-precision inputs, which is how the issue above was missed. Fix: add a requirement 3 case with the 31-digit value, and a check that a 31-digit bill doesn&#x27;t crash.
+- <b>minor</b> — <code>tests/test_tip.py:108-111</code>: the non-English digits test only checks that the app doesn&#x27;t crash. Fix: once a choice is made, test for it.
+
+Checked with nothing found:
+- Requirements 2, 3, 5, 6 and 7 work as the code is written, and each has a test.
+- There are 18 tests, so 17 passing with one failing in two sub-cases is correct.
+- The imports are standard library only, with no network modules.
+- Manual steps 9 and 10 can&#x27;t be checked by reading files. I&#x27;m taking Wren&#x27;s quoted output at face value, and an Errno 13 refusal is believable.
+
+VERDICT: FIX</div></div>
+<div class="card gate halt">🛑 HALT — Critic verdict: FIX. Nothing ships. Work goes back to the Programmer.</div>
+<div class="card" style="border-left-color:#7c3aed"><h3>🛠️ Pip <span>Programmer · OpenClaw agent <code>programmer</code> · 26.6s · $0.06</span></h3><div class="body">I fixed Flint&#x27;s one major and the two code minors in <code>app/tip.py</code>. Flint&#x27;s cases now print the right result and the existing test file passes all 18 tests (<code>Ran 18 tests ... OK</code>).
+
+<b>What changed:</b>
+1. <b>Negative zero (major):</b> a value that passes the negative check is now returned with its sign removed (<code>value.copy_abs()</code>), so <code>-0</code> behaves like <code>0</code>.
+2. <b>Very long or very precise inputs (minor):</b> the sum is now worked out at a precision based on how long the inputs are. The result is exact before the single rounding to the penny, so the 31-digit inputs no longer crash and aren&#x27;t rounded twice.
+3. <b>Non-English digits (minor):</b> I decided to reject them. The number pattern now only accepts <code>0-9</code>, so <code>١٠٠</code> gets the normal &quot;not a valid number&quot; error. A comment in the code says this is deliberate.
+
+<b>Real output:</b>
+```
+-0 10                                → £0.00   [exit 0]   (was £-0.00)
+-0.00 0                              → £0.00   [exit 0]   (was £-0.00)
+0 -0                                 → £0.00   [exit 0]
+1000000000000000000000000000000 0    → £1000000000000000000000000000000.00   [exit 0]   (was a crash)
+0.0049999999999999999999999999999 0  → £0.00   [exit 0]   (was £0.01)
+0.005 0                              → £0.01   [exit 0]
+١٠٠ 10                               → Error: the bill &#x27;١٠٠&#x27; is not a valid number.   [exit 1]
+100 10                               → £110.00 [exit 0]
+10.005 0 → £10.01 | 0.1 0 → £0.10 | 12.50 15 → £14.38
+-5 10 → Error: the bill is negative (-5). It must be 0 or more.   [exit 1]
+abc 10 → Error: the bill &#x27;abc&#x27; is not a valid number.             [exit 1]
+100    → Usage: python3 app/tip.py &lt;bill&gt; &lt;tip_percent&gt;   (example: python3 app/tip.py 100 10)   [exit 2]
+```
+
+<b>Not done:</b> I didn&#x27;t change <code>tests/test_tip.py</code>, because you asked for changes in <code>app/</code> only. That leaves Flint&#x27;s two test items open: a test for the 31-digit inputs, and changing the non-English digits test to expect rejection. Whoever owns the tests will need to add those.</div></div>
+<div class="card" style="border-left-color:#0f766e"><h3>🔬 Wren <span>Tester · OpenClaw agent <code>tester</code> · 60.1s · $0.16</span></h3><div class="body">All tests now pass against the changed app, including the 6 new ones I added for the fixes. The <code>£-0.00</code> bug from the last run is fixed.
+
+<b>Result</b> (<code>python3 -m unittest discover -s tests -v</code>, quoted from the output):
+```
+Ran 24 tests in 2.190s
+
+OK
+```
+24 passed, 0 failed. I made a one-line tidy-up in my test file after the verbose run, then ran the suite again: still 24 tests, OK.
+
+<b>What changed in <code>app/tip.py</code> and how it&#x27;s tested now:</b>
+- <b>Negative zero is now treated as 0:</b> <code>test_r4_negative_zero_is_zero_not_minus</code> failed last time and now passes. I made it stricter: it now checks the exact output. For example, <code>-0 10</code> must print <code>£0.00</code>, <code>100 -0</code> must print <code>£100.00</code>, and <code>-.0 -0.0</code> must print <code>£0.00</code>.
+- <b>Only English digits 0–9 are accepted:</b> the app now rejects digits from other scripts on purpose. New test <code>test_r6_non_ascii_digits_rejected</code> checks Arabic-Indic and full-width digits, in both the bill and the tip. Each must give a &quot;not a valid number&quot; message naming the right value, no total, and a non-zero exit code.
+- <b>Extra calculation precision, so there&#x27;s only one rounding step:</b> new tests in <code>R3RoundingPrecision</code> cover a very long bill just under a half-penny, a very long tip just under a half-penny, a 40-digit bill with .005 at the end, a 40-digit bill with a 10% tip, and <code>0.01 50</code> → <code>£0.02</code>. The app wasn&#x27;t changed for that last one; it just completes the set.
+
+<b>Do the new tests catch the old bugs?</b> I ran the same inputs through a copy of the old calculation:
+- The long bill just under a half-penny gave <code>0.01</code> instead of <code>0.00</code>.
+- The long tip just under a half-penny gave <code>1.01</code> instead of <code>1.00</code>.
+- The 40-digit bill crashed with <code>decimal.InvalidOperation</code>.
+
+So before this change, the app broke requirement 3 for long inputs and crashed on very large ones, which requirement 7&#x27;s &quot;no Python error&quot; spirit also rules out. The new code passes all of these.
+
+The requirement-to-test map is the same as last time, plus the new tests above. Requirements 9 and 10 (the manual network check) still have no automated test, and you only asked for a rerun this time, so I didn&#x27;t repeat those steps.</div></div>
+<div class="card" style="border-left-color:#b45309"><h3>🗡️ Flint <span>Critic · OpenClaw agent <code>critic</code> · 21.3s · $0.09</span></h3><div class="body">I re-read the changed <code>app/tip.py</code> and <code>tests/test_tip.py</code>. I still can&#x27;t run anything, so this is from reading only. All three fixes I asked for are in place, and I see no problems that would block shipping.
+
+<b>Fixes checked</b>
+- <b>Negative zero:</b> line 20 now returns <code>value.copy_abs()</code>, so <code>-0</code> becomes plain <code>0</code>. The test now checks exact output for 5 cases, including <code>-0</code> as the tip.
+- <b>Only digits 0–9:</b> line 9 now uses <code>[0-9]</code> instead of <code>\d</code>. A new test checks Arabic-Indic and full-width digits, in both the bill and the tip.
+- <b>Precision:</b> lines 24-29 raise the working precision well above what the exact result needs. This works because the input pattern doesn&#x27;t allow exponents like <code>1e3</code>, so every input has a fixed number of digits. Dividing by 100 and adding the bill then lose nothing, and the only rounding is the final step to the penny. A single command-line input can be at most about 131k characters, which stays well within Decimal&#x27;s limits.
+- <b>Test count:</b> 24 is correct, made up of 5 new precision tests, 1 new digits test and the 18 from before.
+
+<b>Findings</b>
+- <b>minor</b> — <code>tests/test_tip.py:108-111</code>: <code>test_r6_non_ascii_digits</code> is now covered by <code>test_r6_non_ascii_digits_rejected</code>. Fix: delete it.
+- <b>minor</b> — process: Wren changed a line in the test file after the run that produced the quoted output. Wren says a second run also passed, but that output isn&#x27;t quoted, so I can&#x27;t confirm the final file passes. Fix: quote the output of the last run.
+- <b>minor</b> — requirements 9 and 10: Wren&#x27;s manual run was against the old app, and it hasn&#x27;t been repeated since the app changed. Automated tests still check <code>100 10</code> → <code>£110.00</code> and the offline run. Fix: repeat the three manual steps once before release.
+
+VERDICT: SHIP</div></div>
+<div class="card gate ship">✅ Critic verdict: SHIP. All checks passed.</div>
+</main>
+<div id="bar"><button id="next">Next ▶</button><button id="play">Auto-play</button><button id="all">Show all</button>
+<span id="count"></span></div>
+<script>
+  var cards = document.querySelectorAll(".card"), shown = 0, timer = null;
+  function next() {
+    if (shown >= cards.length) { stop(); return; }
+    cards[shown].classList.add("show");
+    cards[shown].scrollIntoView({ behavior: "smooth", block: "start" });
+    shown++;
+    document.getElementById("count").textContent = shown + " / " + cards.length;
+  }
+  function stop() { clearInterval(timer); timer = null; document.getElementById("play").textContent = "Auto-play"; }
+  function play() {
+    if (timer) { stop(); return; }
+    document.getElementById("play").textContent = "Pause";
+    next(); timer = setInterval(next, 6000);
+  }
+  document.getElementById("next").onclick = next;
+  document.getElementById("play").onclick = play;
+  document.getElementById("all").onclick = function () { while (shown < cards.length) next(); window.scrollTo(0, 0); };
+  document.addEventListener("keydown", function (e) {
+    if (e.key === " " || e.key === "ArrowRight") { e.preventDefault(); next(); }
+    if (e.key === "p" || e.key === "P") play();
+  });
+  next();
+</script></body></html>

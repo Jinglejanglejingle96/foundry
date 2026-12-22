@@ -9,11 +9,14 @@ Entry for the DEV OpenClaw Challenge Round 2 (Workshop Wonders + North Pole Secu
 
 ## See it without installing anything
 
-**https://jinglejanglejingle96.github.io/foundry/** lists all 9 logged runs. For each one you can step
-through what each agent said, with the verdict, time and cost. Eight of them have an app you can try in the page
-and the OpenShell sandbox log with its event counts; `billsplit`, the first run, is a command-line app and its
-sandbox log was not saved.
-The same pages are in `docs/`.
+**https://jinglejanglejingle96.github.io/foundry/** lists all 10 logged runs. For each one you can step
+through what each agent said, with the verdict, time and cost. Eight of them have an app you can try in the page;
+`billsplit` and `tipcheck` are command-line apps. Nine have a saved OpenShell sandbox log with event counts;
+`billsplit`, the first run, has none. Those counts are the recorded events only: for these runs Foundry saved the
+last 200 log lines of each sandbox (the default of `openshell logs`), so earlier events are missing. `conductor.py`
+now asks for the whole log.
+The same pages are in `docs/`. Do not run `showcase.py` in a fresh clone before you have runs of your own: the run folders are not in Git, so it
+would rebuild `docs/` empty.
 
 ## How a run works
 
