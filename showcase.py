@@ -96,8 +96,8 @@ PAGE = """<!DOCTYPE html>
 <h1>Foun<span>dry</span></h1>
 <p class="lead">Four OpenClaw agents built each of these from a plain-English brief. Every command they ran was inside an
 NVIDIA OpenShell sandbox with no network. Nothing here was edited by hand: the apps, the tests and the logs are as the run left them.
-The OpenShell counts on each card are the events in the saved log. For these runs Foundry saved only the last 200 log
-lines of each sandbox, so earlier events are missing.</p>
+Each count covers only ALLOWED and DENIED events found in the last 200 log lines per sandbox.
+Earlier events may be missing. A zero means no such event was recorded in that extract.</p>
 <p class="tot">{{TOTALS}} · <a href="https://github.com/Jinglejanglejingle96/foundry">Source on GitHub</a></p>
 <div class="grid">
 {{CARDS}}

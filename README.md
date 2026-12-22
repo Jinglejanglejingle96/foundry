@@ -12,9 +12,9 @@ Entry for the DEV OpenClaw Challenge Round 2 (Workshop Wonders + North Pole Secu
 **https://jinglejanglejingle96.github.io/foundry/** lists all 10 logged runs. For each one you can step
 through what each agent said, with the verdict, time and cost. Eight of them have an app you can try in the page;
 `billsplit` and `tipcheck` are command-line apps. Nine have a saved OpenShell sandbox log with event counts;
-`billsplit`, the first run, has none. Those counts are the recorded events only: for these runs Foundry saved the
-last 200 log lines of each sandbox (the default of `openshell logs`), so earlier events are missing. `conductor.py`
-now asks for the whole log.
+`billsplit`, the first run, has none. Those counts are the recorded events only: for these runs Foundry filtered the
+last 200 log lines per sandbox for ALLOWED and DENIED entries. Earlier events may be missing.
+For new runs, `conductor.py` requests up to 100,000 lines per sandbox from the last 30 minutes and saves matching entries.
 The same pages are in `docs/`. Do not run `showcase.py` in a fresh clone before you have runs of your own: the run folders are not in Git, so it
 would rebuild `docs/` empty.
 
@@ -28,7 +28,7 @@ would rebuild `docs/` empty.
 
 `conductor.py` runs the agents in that fixed order, copies files between their workspaces, and logs every
 turn (reply, seconds, model, tokens, cost) to `projects/<name>/runs.jsonl`. At the end it collects the
-OpenShell audit log of each sandbox into `projects/<name>/audit.log`, builds the replay page, and prints the
+recorded OpenShell events from each sandbox into `projects/<name>/audit.log`, builds the replay page, and prints the
 result in plain English: the verdict, the time and cost, and which two files to open.
 
 ## Files
